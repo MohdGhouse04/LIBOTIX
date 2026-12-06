@@ -1,0 +1,707 @@
+asyncapi: 3.0.0
+info:
+  title: Libotix durable logical events
+  version: 0.1.0
+  description: Database-backed Operation/CaseEvent contracts. No extra broker.
+channels:
+  operations:
+    address: operations
+    description: Logical PostgreSQL durable records; not a broker topic.
+    messages:
+      OperationReady:
+        $ref: '#/components/messages/OperationReady'
+      OperationSettled:
+        $ref: '#/components/messages/OperationSettled'
+  case-events:
+    address: case-events
+    description: Logical PostgreSQL durable records; not a broker topic.
+    messages:
+      CaseProgressed:
+        $ref: '#/components/messages/CaseProgressed'
+      CancellationAccepted:
+        $ref: '#/components/messages/CancellationAccepted'
+      ObservationRecorded:
+        $ref: '#/components/messages/ObservationRecorded'
+      FindingIssued:
+        $ref: '#/components/messages/FindingIssued'
+      ReportPublished:
+        $ref: '#/components/messages/ReportPublished'
+      BudgetExhausted:
+        $ref: '#/components/messages/BudgetExhausted'
+  governance:
+    address: governance
+    description: Logical PostgreSQL durable records; not a broker topic.
+    messages:
+      DeletionRequested:
+        $ref: '#/components/messages/DeletionRequested'
+operations:
+  publishOperations:
+    action: send
+    channel:
+      $ref: '#/channels/operations'
+    messages:
+    - $ref: '#/channels/operations/messages/OperationReady'
+    - $ref: '#/channels/operations/messages/OperationSettled'
+  consumeOperations:
+    action: receive
+    channel:
+      $ref: '#/channels/operations'
+    messages:
+    - $ref: '#/channels/operations/messages/OperationReady'
+    - $ref: '#/channels/operations/messages/OperationSettled'
+  publishCaseevents:
+    action: send
+    channel:
+      $ref: '#/channels/case-events'
+    messages:
+    - $ref: '#/channels/case-events/messages/CaseProgressed'
+    - $ref: '#/channels/case-events/messages/CancellationAccepted'
+    - $ref: '#/channels/case-events/messages/ObservationRecorded'
+    - $ref: '#/channels/case-events/messages/FindingIssued'
+    - $ref: '#/channels/case-events/messages/ReportPublished'
+    - $ref: '#/channels/case-events/messages/BudgetExhausted'
+  consumeCaseevents:
+    action: receive
+    channel:
+      $ref: '#/channels/case-events'
+    messages:
+    - $ref: '#/channels/case-events/messages/CaseProgressed'
+    - $ref: '#/channels/case-events/messages/CancellationAccepted'
+    - $ref: '#/channels/case-events/messages/ObservationRecorded'
+    - $ref: '#/channels/case-events/messages/FindingIssued'
+    - $ref: '#/channels/case-events/messages/ReportPublished'
+    - $ref: '#/channels/case-events/messages/BudgetExhausted'
+  publishGovernance:
+    action: send
+    channel:
+      $ref: '#/channels/governance'
+    messages:
+    - $ref: '#/channels/governance/messages/DeletionRequested'
+  consumeGovernance:
+    action: receive
+    channel:
+      $ref: '#/channels/governance'
+    messages:
+    - $ref: '#/channels/governance/messages/DeletionRequested'
+components:
+  messages:
+    OperationReady:
+      name: OperationReady
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: &id001
+            type: string
+            format: uuid
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.OperationReady.v1
+          time: &id002
+            type: string
+            format: date-time
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: &id003
+            type: string
+            enum:
+            - PUBLIC
+            - INTERNAL
+            - CONFIDENTIAL
+            - RESTRICTED
+          data:
+            type: object
+            properties:
+              operation_id: *id001
+              kind:
+                type: string
+                enum:
+                - INTAKE
+                - INVESTIGATION
+                - EXECUTION
+                - FINALIZATION
+                - EXPORT
+                - GOVERNANCE
+                - EVALUATION
+              not_before: *id002
+            required:
+            - operation_id
+            - kind
+            - not_before
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.OperationReady.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            operation_id: 10000000-0000-4000-8000-000000000001
+            kind: INTAKE
+            not_before: '2026-12-06T10:00:00Z'
+    OperationSettled:
+      name: OperationSettled
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.OperationSettled.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              operation_id: *id001
+              lease_generation: &id004
+                type: integer
+                minimum: 0
+              status:
+                type: string
+                enum:
+                - SUCCEEDED
+                - FAILED
+                - CANCELLED
+                - INCOMPLETE
+              reason:
+                anyOf:
+                - &id005
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                - type: 'null'
+            required:
+            - operation_id
+            - lease_generation
+            - status
+            - reason
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.OperationSettled.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            operation_id: 10000000-0000-4000-8000-000000000001
+            lease_generation: 0
+            status: SUCCEEDED
+            reason: null
+    CaseProgressed:
+      name: CaseProgressed
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.CaseProgressed.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              sequence: *id004
+              status:
+                type: string
+                enum:
+                - DRAFT
+                - QUEUED
+                - RUNNING
+                - FINALIZING
+                - REPORT_READY
+              kind: *id005
+              message_code: *id005
+            required:
+            - sequence
+            - status
+            - kind
+            - message_code
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.CaseProgressed.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            sequence: 0
+            status: DRAFT
+            kind: xxxxxxx
+            message_code: xxxxxxx
+    CancellationAccepted:
+      name: CancellationAccepted
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.CancellationAccepted.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              reason: *id005
+              accepted_at: *id002
+            required:
+            - reason
+            - accepted_at
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.CancellationAccepted.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            reason: xxxxxxx
+            accepted_at: '2026-12-06T10:00:00Z'
+    ObservationRecorded:
+      name: ObservationRecorded
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.ObservationRecorded.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              attempt_id: *id001
+              operation_id: *id001
+              lease_generation: *id004
+              manifest_digest:
+                type: string
+                pattern: ^[a-f0-9]{64}$
+              validity:
+                type: string
+                enum:
+                - VALID
+                - INVALID
+                - INCOMPLETE
+            required:
+            - attempt_id
+            - operation_id
+            - lease_generation
+            - manifest_digest
+            - validity
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.ObservationRecorded.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            attempt_id: 10000000-0000-4000-8000-000000000001
+            operation_id: 10000000-0000-4000-8000-000000000001
+            lease_generation: 0
+            manifest_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            validity: VALID
+    FindingIssued:
+      name: FindingIssued
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.FindingIssued.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              finding_id: *id001
+              policy_id: *id001
+              rule_id: *id005
+            required:
+            - finding_id
+            - policy_id
+            - rule_id
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.FindingIssued.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            finding_id: 10000000-0000-4000-8000-000000000001
+            policy_id: 10000000-0000-4000-8000-000000000001
+            rule_id: xxxxxxx
+    ReportPublished:
+      name: ReportPublished
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.ReportPublished.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              report_id: *id001
+              version: *id004
+            required:
+            - report_id
+            - version
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.ReportPublished.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            report_id: 10000000-0000-4000-8000-000000000001
+            version: 0
+    BudgetExhausted:
+      name: BudgetExhausted
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.BudgetExhausted.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              budget_version: *id004
+              limit_code: *id005
+            required:
+            - budget_version
+            - limit_code
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.BudgetExhausted.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            budget_version: 0
+            limit_code: xxxxxxx
+    DeletionRequested:
+      name: DeletionRequested
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          specversion:
+            const: '1.0'
+          id: *id001
+          source:
+            type: string
+            format: uri-reference
+          type:
+            const: libotix.DeletionRequested.v1
+          time: *id002
+          workspace_id: *id001
+          case_id:
+            anyOf:
+            - *id001
+            - type: 'null'
+          correlation_id: *id001
+          schema_version:
+            const: 1
+          classification: *id003
+          data:
+            type: object
+            properties:
+              deletion_id: *id001
+            required:
+            - deletion_id
+            additionalProperties: false
+        required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - workspace_id
+        - case_id
+        - correlation_id
+        - schema_version
+        - classification
+        - data
+        additionalProperties: false
+      examples:
+      - payload:
+          specversion: '1.0'
+          id: 10000000-0000-4000-8000-000000000001
+          source: xxxxxxx
+          type: libotix.DeletionRequested.v1
+          time: '2026-12-06T10:00:00Z'
+          workspace_id: 10000000-0000-4000-8000-000000000001
+          case_id: null
+          correlation_id: 10000000-0000-4000-8000-000000000001
+          schema_version: 1
+          classification: PUBLIC
+          data:
+            deletion_id: 10000000-0000-4000-8000-000000000001

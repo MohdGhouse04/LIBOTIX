@@ -1,0 +1,5 @@
+# Synthetic mock, development only
+
+Start from the package root: `python -m uvicorn mock.app:app --host 127.0.0.1 --port 4010`. No sign-in or credentials required. `X-Libotix-Mock: synthetic-only` on responses. Do not expose on a public interface. No cloud/LLM/GitHub call or shell execution. The mock validates request shapes and simulates a small case/replay/cancel flow. Other responses are independent schema fixtures, not a consistent persisted case or a semantic verification engine. Use `X-Mock-Scenario` for errors/empty. Browser should render fixture results as synthetic; positive review examples test transport only, not a real approval. All real security, provider, worker, and causal behavior must be implemented separately and tested. SSE replays finite committed-looking synthetic events, not real asynchronous progress.
+
+Example: GET `http://127.0.0.1:4010/api/v1/workspaces/10000000-0000-4000-8000-000000000001/cases/10000000-0000-4000-8000-000000000001/events` with `Last-Event-ID: 2` to replay events 3 and 4. `after=4` returns 204. No actual experiment occurred.

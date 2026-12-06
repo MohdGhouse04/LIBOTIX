@@ -1,0 +1,46 @@
+FR,Acceptance test,Title,Contract operations (observability/trigger; behavior still requires integration tests)
+FR-INT-001,AT-001,Create investigation case,createCase
+FR-INT-002,AT-002,Capture failure context,githubWebhook; importFailure; listFailures; getFailure; listTargetSymptoms
+FR-INT-003,AT-003,Detect missing evidence,importFailure; listFailures; getFailure; listEvidence
+FR-INT-004,AT-004,Deduplicate records,githubWebhook; importFailure
+FR-EVD-001,AT-005,Retrieve relevant evidence,listEvidence
+FR-EVD-002,AT-006,Compare revisions,listChangeDeltas
+FR-EVD-003,AT-007,Trace evidence,listEvidence; listEvidenceLinks; getDecisionPolicy; getEvidence; downloadArtifact
+FR-INV-001,AT-008,Identify candidate relationships,listCandidateGroups
+FR-INV-002,AT-009,Propose testable explanations,listHypotheses; listFactors
+FR-INV-003,AT-010,Consider alternatives,listHypotheses
+FR-INV-004,AT-011,Reuse investigation findings,listHypotheses; listEvidenceLinks
+FR-EXP-001,AT-012,Reproduce target symptom,listExperiments; listAttempts; listTargetSymptoms
+FR-EXP-002,AT-013,Register experiment expectations,listExperiments
+FR-EXP-003,AT-014,Perform controlled intervention,listExperiments; stageAttemptInput; launchAttempt; getAttemptReceipt; cancelAttempt; downloadAttemptOutput
+FR-EXP-004,AT-015,Test alternative explanation,listExperiments
+FR-EXP-005,AT-016,Evaluate controls,listExperiments
+FR-EXP-006,AT-017,Record execution observations,listAttempts; stageAttemptInput; launchAttempt; getAttemptReceipt; cancelAttempt; downloadAttemptOutput
+FR-VER-001,AT-018,Determine factor support,listFindings; listFactors; getDecisionPolicy
+FR-VER-002,AT-019,Identify shared factors,listSharedFindings; listFactors
+FR-VER-003,AT-020,Represent supported alternatives,listFindings; listFactors
+FR-VER-004,AT-021,Represent residual failures,listFindings; listTargetSymptoms; getReport
+FR-VER-005,AT-022,Abstain on inadequate evidence,listFindings; getReport
+FR-REC-001,AT-023,Propose recovery,listCandidates; getCandidate
+FR-REC-002,AT-024,Verify target behavior,listCandidates
+FR-REC-003,AT-025,Check regressions,listCandidates
+FR-REC-004,AT-026,Classify recovery outcome,listCandidates; getDecisionPolicy; getCandidate
+FR-CTL-001,AT-027,Preserve original repositories,startConnection; revokeConnection; recordReview; createExport; stageAttemptInput; launchAttempt; getAttemptReceipt; cancelAttempt; downloadAttemptOutput
+FR-CTL-002,AT-028,Enforce revision freshness,listFindings; getCandidate; recordReview; createExport; downloadExport
+FR-CTL-003,AT-029,Record review decision,listReviews; recordReview
+FR-CTL-004,AT-030,Terminate bounded work,createCase; getCaseStatus; cancelCase; getOperation; getBudget; updateBudget; stageAttemptInput; launchAttempt; getAttemptReceipt; cancelAttempt; downloadAttemptOutput
+FR-OUT-001,AT-031,Deliver investigation report,getReport
+FR-OUT-002,AT-032,Record investigation resources,getUsage; getBudget
+FR-SEC-001,AT-033,Restrict repository access,updateMembership; completeConnection; revokeConnection; listGrants; createGrant; getGrant; updateGrant; streamCaseEvents; getEvidence; downloadArtifact; downloadExport; listAudit; requestDeletion; getDeletion
+FR-SEC-002,AT-034,Reject unauthorized instructions,listEvidence
+FR-INT-005,AT-035,Automatic event intake,githubWebhook; listFailures
+FR-OUT-003,AT-036,Historical investigation access,listCases; getCase; getReport
+FR-OUT-004,AT-037,Export recovery artifact,createExport; getExport; downloadExport
+FR-OUT-005,AT-038,Display investigation progress,getCase; getCaseStatus; getOperation; streamCaseEvents
+FR-OUT-006,AT-039,Show ownership metadata,listRepositories; getFailure
+FR-OUT-007,AT-040,Show user-defined priority,setFailurePriority
+FR-INT-006,AT-041,Establish authorized source connection,startConnection; completeConnection; listConnections; listRepositories; createGrant
+FR-INT-007,AT-042,Select real failures,listFailures; getFailure; createCase
+FR-INV-005,AT-043,Revise explanations from observations,listHypotheses
+FR-INV-006,AT-044,Reuse relevant historical findings,findHistoricalEvidence
+FR-SEC-003,AT-045,Authenticate deployed access,beginLogin; finishLogin; getSession; logout; listWorkspaces; listMemberships; inviteMember; getMembership; updateMembership; listAudit

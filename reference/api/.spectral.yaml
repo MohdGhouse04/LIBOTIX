@@ -1,0 +1,21 @@
+extends: [spectral:oas]
+rules:
+  libotix-operation-security:
+    description: Explicit security on each operation, including documented public callbacks.
+    given: $.paths[*][get,post,put,patch,delete]
+    severity: error
+    then:
+      field: security
+      function: defined
+  libotix-auth-rule:
+    given: $.paths[*][get,post,put,patch,delete]
+    severity: error
+    then:
+      field: x-auth-rule
+      function: truthy
+  libotix-problem-response:
+    given: $.paths[*][get,post,put,patch,delete].responses['422'].content
+    severity: error
+    then:
+      field: application/problem+json
+      function: defined

@@ -1,0 +1,1025 @@
+openapi: 3.1.0
+info:
+  title: Libotix private execution supervisor API
+  version: 0.2.0
+  description: Proposed contract; no real execution in mocks. See Phase 5 design. Reconciled R1 draft; examples are synthetic,
+    signatures are illustrative and not valid attestations.
+servers:
+- url: /internal/v1
+paths:
+  /attempts/{attempt_id}/inputs/{digest}:
+    put:
+      operationId: stageAttemptInput
+      summary: Stage attempt input
+      description: 'Authorization policy: supervisor. See docs/auth-matrix.md and interface-design.md. All examples are synthetic.
+        R1: mTLS plus method/path/attempt/manifest/fence-bound capability validated before staging, launch, read, or cancellation;
+        staged byte digest/size and safe unpack verified. Stale or revoked lease cannot authorize a result.'
+      security:
+      - WorkerMTLS: []
+        AttemptCapability: []
+      x-roles: worker
+      x-auth-rule: supervisor
+      x-fr:
+      - FR-EXP-003
+      - FR-EXP-006
+      - FR-CTL-001
+      - FR-CTL-004
+      x-asr:
+      - ASR-1
+      - ASR-2
+      - ASR-3
+      - ASR-5
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+        description: attempt id
+        example: 10000000-0000-4000-8000-000000000001
+      - name: digest
+        in: path
+        required: true
+        schema: &id003
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        description: digest
+        example: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      responses:
+        '201':
+          description: Successful operation
+          headers:
+            X-Request-ID:
+              schema: *id001
+              description: Server correlation identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InputReceipt'
+              example:
+                attempt_id: 10000000-0000-4000-8000-000000000001
+                digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                size_bytes: 0
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '410':
+          $ref: '#/components/responses/Problem410'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '413':
+          $ref: '#/components/responses/Problem413'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+        '503':
+          $ref: '#/components/responses/Problem503'
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+            example: fixture bytes
+  /attempts/{attempt_id}:
+    put:
+      operationId: launchAttempt
+      summary: Launch attempt
+      description: 'Authorization policy: supervisor. See docs/auth-matrix.md and interface-design.md. All examples are synthetic.
+        R1: mTLS plus method/path/attempt/manifest/fence-bound capability validated before staging, launch, read, or cancellation;
+        staged byte digest/size and safe unpack verified. Stale or revoked lease cannot authorize a result.'
+      security:
+      - WorkerMTLS: []
+        AttemptCapability: []
+      x-roles: worker
+      x-auth-rule: supervisor
+      x-fr:
+      - FR-EXP-003
+      - FR-EXP-006
+      - FR-CTL-001
+      - FR-CTL-004
+      x-asr:
+      - ASR-1
+      - ASR-2
+      - ASR-3
+      - ASR-5
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema: *id001
+        description: attempt id
+        example: 10000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Successful operation
+          headers:
+            X-Request-ID:
+              schema: *id001
+              description: Server correlation identifier
+            Location:
+              schema: &id002
+                type: string
+                minLength: 1
+                maxLength: 4096
+                description: Short-lived EdDSA signed capability; identical identity and manifest digest to header; verify
+                  method, exact path, scope, fence, expiry and nonce before any side effect.
+              description: Authorized status resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupervisorReceipt'
+              example:
+                attempt_id: 10000000-0000-4000-8000-000000000001
+                operation_id: 10000000-0000-4000-8000-000000000001
+                lease_generation: 0
+                manifest_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                status: STAGING
+                started_at: null
+                finished_at: null
+                exit_code: null
+                reason: null
+                outputs: []
+                runtime_digest: null
+                observed_context_digest: null
+                termination: NOT_STARTED
+                receipt_key_id: synthetic-key
+                receipt_signature: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '410':
+          $ref: '#/components/responses/Problem410'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '413':
+          $ref: '#/components/responses/Problem413'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+        '503':
+          $ref: '#/components/responses/Problem503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaunchRequest'
+            example:
+              operation_id: 10000000-0000-4000-8000-000000000001
+              case_id: 10000000-0000-4000-8000-000000000001
+              attempt_id: 10000000-0000-4000-8000-000000000001
+              repeat_ordinal: 1
+              lease_generation: 0
+              capability: xxxxxxx
+              expires_at: '2026-12-06T10:00:00Z'
+              manifest_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+              manifest:
+                experiment_id: 10000000-0000-4000-8000-000000000001
+                arm_id: 10000000-0000-4000-8000-000000000001
+                repository_id: 10000000-0000-4000-8000-000000000001
+                revision_id: 10000000-0000-4000-8000-000000000001
+                context_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                policy_id: 10000000-0000-4000-8000-000000000001
+                check_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                inputs:
+                - artifact_id: 10000000-0000-4000-8000-000000000001
+                  digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                  size_bytes: 0
+                  kind: SOURCE
+                approved_runner_id: 10000000-0000-4000-8000-000000000001
+                test_selector: xxxxxxx
+                arm_role: BASELINE
+                factor_id: null
+                intervention_digest: null
+                prediction: xxxxxxx
+                control_expected_outcome: null
+                registered_at: '2026-12-06T10:00:00Z'
+                timeout_seconds: 1
+                cpu_millicores: 1
+                memory_bytes: 1
+                scratch_bytes: 1
+                registered_predicates:
+                - target_symptom_id: 10000000-0000-4000-8000-000000000001
+                  check_id: 10000000-0000-4000-8000-000000000001
+                  check_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                  kind: TARGET_SYMPTOM
+                  expected_outcome: PRESENT
+                workspace_id: 10000000-0000-4000-8000-000000000001
+                case_id: 10000000-0000-4000-8000-000000000001
+              manifest_key_id: synthetic-key
+              manifest_signature: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    get:
+      operationId: getAttemptReceipt
+      summary: Get attempt receipt
+      description: 'Authorization policy: supervisor. See docs/auth-matrix.md and interface-design.md. All examples are synthetic.
+        R1: mTLS plus method/path/attempt/manifest/fence-bound capability validated before staging, launch, read, or cancellation;
+        staged byte digest/size and safe unpack verified. Stale or revoked lease cannot authorize a result.'
+      security:
+      - WorkerMTLS: []
+        AttemptCapability: []
+      x-roles: worker
+      x-auth-rule: supervisor
+      x-fr:
+      - FR-EXP-003
+      - FR-EXP-006
+      - FR-CTL-001
+      - FR-CTL-004
+      x-asr:
+      - ASR-1
+      - ASR-2
+      - ASR-3
+      - ASR-5
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema: *id001
+        description: attempt id
+        example: 10000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Successful operation
+          headers:
+            X-Request-ID:
+              schema: *id001
+              description: Server correlation identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupervisorReceipt'
+              example:
+                attempt_id: 10000000-0000-4000-8000-000000000001
+                operation_id: 10000000-0000-4000-8000-000000000001
+                lease_generation: 0
+                manifest_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                status: STAGING
+                started_at: null
+                finished_at: null
+                exit_code: null
+                reason: null
+                outputs: []
+                runtime_digest: null
+                observed_context_digest: null
+                termination: NOT_STARTED
+                receipt_key_id: synthetic-key
+                receipt_signature: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '410':
+          $ref: '#/components/responses/Problem410'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '413':
+          $ref: '#/components/responses/Problem413'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+        '503':
+          $ref: '#/components/responses/Problem503'
+  /attempts/{attempt_id}/cancel:
+    post:
+      operationId: cancelAttempt
+      summary: Cancel attempt
+      description: 'Authorization policy: supervisor. See docs/auth-matrix.md and interface-design.md. All examples are synthetic.
+        R1: mTLS plus method/path/attempt/manifest/fence-bound capability validated before staging, launch, read, or cancellation;
+        staged byte digest/size and safe unpack verified. Stale or revoked lease cannot authorize a result.'
+      security:
+      - WorkerMTLS: []
+        AttemptCapability: []
+      x-roles: worker
+      x-auth-rule: supervisor
+      x-fr:
+      - FR-EXP-003
+      - FR-EXP-006
+      - FR-CTL-001
+      - FR-CTL-004
+      x-asr:
+      - ASR-1
+      - ASR-2
+      - ASR-3
+      - ASR-5
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema: *id001
+        description: attempt id
+        example: 10000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Successful operation
+          headers:
+            X-Request-ID:
+              schema: *id001
+              description: Server correlation identifier
+            Location:
+              schema: *id002
+              description: Authorized status resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupervisorReceipt'
+              example:
+                attempt_id: 10000000-0000-4000-8000-000000000001
+                operation_id: 10000000-0000-4000-8000-000000000001
+                lease_generation: 0
+                manifest_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                status: STAGING
+                started_at: null
+                finished_at: null
+                exit_code: null
+                reason: null
+                outputs: []
+                runtime_digest: null
+                observed_context_digest: null
+                termination: NOT_STARTED
+                receipt_key_id: synthetic-key
+                receipt_signature: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '410':
+          $ref: '#/components/responses/Problem410'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '413':
+          $ref: '#/components/responses/Problem413'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+        '503':
+          $ref: '#/components/responses/Problem503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAttempt'
+            example:
+              lease_generation: 0
+              reason: xxxxxxx
+  /attempts/{attempt_id}/outputs/{digest}:
+    get:
+      operationId: downloadAttemptOutput
+      summary: Download attempt output
+      description: 'Authorization policy: supervisor. See docs/auth-matrix.md and interface-design.md. All examples are synthetic.
+        R1: mTLS plus method/path/attempt/manifest/fence-bound capability validated before staging, launch, read, or cancellation;
+        staged byte digest/size and safe unpack verified. Stale or revoked lease cannot authorize a result.'
+      security:
+      - WorkerMTLS: []
+        AttemptCapability: []
+      x-roles: worker
+      x-auth-rule: supervisor
+      x-fr:
+      - FR-EXP-003
+      - FR-EXP-006
+      - FR-CTL-001
+      - FR-CTL-004
+      x-asr:
+      - ASR-1
+      - ASR-2
+      - ASR-3
+      - ASR-5
+      parameters:
+      - name: attempt_id
+        in: path
+        required: true
+        schema: *id001
+        description: attempt id
+        example: 10000000-0000-4000-8000-000000000001
+      - name: digest
+        in: path
+        required: true
+        schema: *id003
+        description: digest
+        example: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      responses:
+        '200':
+          description: Successful operation
+          headers:
+            X-Request-ID:
+              schema: *id001
+              description: Server correlation identifier
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: fixture bytes
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '404':
+          $ref: '#/components/responses/Problem404'
+        '409':
+          $ref: '#/components/responses/Problem409'
+        '410':
+          $ref: '#/components/responses/Problem410'
+        '412':
+          $ref: '#/components/responses/Problem412'
+        '413':
+          $ref: '#/components/responses/Problem413'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '428':
+          $ref: '#/components/responses/Problem428'
+        '429':
+          $ref: '#/components/responses/Problem429'
+        '503':
+          $ref: '#/components/responses/Problem503'
+components:
+  securitySchemes:
+    WorkerMTLS:
+      type: mutualTLS
+    AttemptCapability:
+      type: http
+      scheme: bearer
+      description: Short-lived operation/attempt-bound capability; validate audience and lease.
+  responses:
+    Problem400:
+      description: malformed request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:malformed-request
+            title: malformed request
+            status: 400
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem401:
+      description: authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:authentication-required
+            title: authentication required
+            status: 401
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem403:
+      description: forbidden operation
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:forbidden-operation
+            title: forbidden operation
+            status: 403
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem404:
+      description: not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:not-found
+            title: not found
+            status: 404
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem409:
+      description: state conflict
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:state-conflict
+            title: state conflict
+            status: 409
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem410:
+      description: resource expired
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:resource-expired
+            title: resource expired
+            status: 410
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem412:
+      description: precondition failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:precondition-failed
+            title: precondition failed
+            status: 412
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem413:
+      description: payload too large
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:payload-too-large
+            title: payload too large
+            status: 413
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem422:
+      description: invalid request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:invalid-request
+            title: invalid request
+            status: 422
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem428:
+      description: precondition required
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:precondition-required
+            title: precondition required
+            status: 428
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        X-Request-ID:
+          schema: *id001
+    Problem429:
+      description: quota or rate limit
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:quota-or-rate-limit
+            title: quota or rate limit
+            status: 429
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+          description: Seconds until retry; when known.
+        X-Request-ID:
+          schema: *id001
+    Problem503:
+      description: temporarily unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:libotix:problem:temporarily-unavailable
+            title: temporarily unavailable
+            status: 503
+            request_id: 10000000-0000-4000-8000-000000000001
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+          description: Seconds until retry; when known.
+        X-Request-ID:
+          schema: *id001
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title: *id002
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail: *id002
+        request_id: *id001
+      required:
+      - type
+      - title
+      - status
+      - request_id
+      additionalProperties: false
+    StagedInput:
+      type: object
+      properties:
+        artifact_id: *id001
+        digest: *id003
+        size_bytes: &id005
+          type: integer
+          minimum: 0
+        kind:
+          type: string
+          enum:
+          - SOURCE
+          - WHEEL_BUNDLE
+          - PATCH
+          - CHECK_BUNDLE
+          - BASE_IMAGE
+      required:
+      - artifact_id
+      - digest
+      - size_bytes
+      - kind
+      additionalProperties: false
+    ExecutionManifest:
+      type: object
+      properties:
+        experiment_id: *id001
+        arm_id: *id001
+        repository_id: *id001
+        revision_id: *id001
+        context_digest: *id003
+        policy_id: *id001
+        check_digest: *id003
+        inputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/StagedInput'
+          minItems: 1
+        approved_runner_id: *id001
+        test_selector: *id002
+        arm_role:
+          type: string
+          enum:
+          - BASELINE
+          - INTERVENTION
+          - LOCAL_ALTERNATIVE
+          - NEGATIVE_CONTROL
+          - RECOVERY_BEHAVIOR
+          - RECOVERY_REGRESSION
+        factor_id:
+          anyOf:
+          - *id001
+          - type: 'null'
+        intervention_digest:
+          anyOf:
+          - *id003
+          - type: 'null'
+        prediction: *id002
+        control_expected_outcome:
+          anyOf:
+          - *id002
+          - type: 'null'
+        registered_at: &id006
+          type: string
+          format: date-time
+        timeout_seconds:
+          type: integer
+          minimum: 1
+          maximum: 300
+        cpu_millicores:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        memory_bytes:
+          type: integer
+          minimum: 1
+          maximum: 2147483648
+        scratch_bytes:
+          type: integer
+          minimum: 1
+          maximum: 2147483648
+        registered_predicates:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegisteredPredicate'
+          minItems: 1
+        workspace_id: &id004
+          type: string
+          format: uuid
+        case_id: *id004
+      required:
+      - experiment_id
+      - arm_id
+      - repository_id
+      - revision_id
+      - context_digest
+      - policy_id
+      - check_digest
+      - inputs
+      - approved_runner_id
+      - test_selector
+      - arm_role
+      - factor_id
+      - intervention_digest
+      - prediction
+      - control_expected_outcome
+      - registered_at
+      - timeout_seconds
+      - cpu_millicores
+      - memory_bytes
+      - scratch_bytes
+      - registered_predicates
+      - workspace_id
+      - case_id
+      additionalProperties: false
+    LaunchRequest:
+      type: object
+      properties:
+        operation_id: *id001
+        case_id: *id001
+        attempt_id: *id001
+        repeat_ordinal:
+          type: integer
+          minimum: 1
+        lease_generation: *id005
+        capability: *id002
+        expires_at: *id006
+        manifest_digest: *id003
+        manifest:
+          $ref: '#/components/schemas/ExecutionManifest'
+        manifest_key_id: &id007
+          type: string
+          minLength: 1
+          maxLength: 4096
+        manifest_signature:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{86}$
+      required:
+      - operation_id
+      - case_id
+      - attempt_id
+      - repeat_ordinal
+      - lease_generation
+      - capability
+      - expires_at
+      - manifest_digest
+      - manifest
+      - manifest_key_id
+      - manifest_signature
+      additionalProperties: false
+    ExecutionOutput:
+      type: object
+      properties:
+        digest: *id003
+        size_bytes: *id005
+        kind:
+          type: string
+          enum:
+          - STDOUT
+          - STDERR
+          - CHECK_OBSERVATION
+          - HARNESS_METADATA
+      required:
+      - digest
+      - size_bytes
+      - kind
+      additionalProperties: false
+    SupervisorReceipt:
+      type: object
+      properties:
+        attempt_id: *id001
+        operation_id: *id001
+        lease_generation: *id005
+        manifest_digest: *id003
+        status:
+          type: string
+          enum:
+          - STAGING
+          - QUEUED
+          - RUNNING
+          - COMPLETE
+          - CANCELLED
+          - INVALID
+          - INCOMPLETE
+        started_at:
+          anyOf:
+          - *id006
+          - type: 'null'
+        finished_at:
+          anyOf:
+          - *id006
+          - type: 'null'
+        exit_code:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        reason:
+          anyOf:
+          - *id002
+          - type: 'null'
+        outputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExecutionOutput'
+        runtime_digest:
+          anyOf:
+          - *id003
+          - type: 'null'
+        observed_context_digest:
+          anyOf:
+          - *id003
+          - type: 'null'
+        termination:
+          type: string
+          enum:
+          - EXITED
+          - TIMED_OUT
+          - RESOURCE_LIMIT
+          - CANCELLED
+          - INFRASTRUCTURE_ERROR
+          - NOT_STARTED
+        receipt_key_id: *id007
+        receipt_signature:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{86}$
+          description: Ed25519 signature over RFC 8785 canonical receipt excluding signature field, including key ID; signature
+            authenticates provenance, not semantic validity.
+      required:
+      - attempt_id
+      - operation_id
+      - lease_generation
+      - manifest_digest
+      - status
+      - started_at
+      - finished_at
+      - exit_code
+      - reason
+      - outputs
+      - runtime_digest
+      - observed_context_digest
+      - termination
+      - receipt_key_id
+      - receipt_signature
+      additionalProperties: false
+    CancelAttempt:
+      type: object
+      properties:
+        lease_generation: *id005
+        reason: *id002
+      required:
+      - lease_generation
+      - reason
+      additionalProperties: false
+    InputReceipt:
+      type: object
+      properties:
+        attempt_id: *id001
+        digest: *id003
+        size_bytes: *id005
+      required:
+      - attempt_id
+      - digest
+      - size_bytes
+      additionalProperties: false
+    RegisteredPredicate:
+      type: object
+      properties:
+        target_symptom_id: &id008
+          type: string
+          format: uuid
+        check_id: *id008
+        check_digest:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        kind:
+          enum:
+          - TARGET_SYMPTOM
+          - NEUTRAL_CONTROL
+          - TARGET_BEHAVIOR
+          - REGRESSION
+        expected_outcome:
+          enum:
+          - PRESENT
+          - ABSENT
+          - PASS
+          - FAIL
+      required:
+      - target_symptom_id
+      - check_id
+      - check_digest
+      - kind
+      - expected_outcome
+      additionalProperties: false
+    CapabilityClaims:
+      type: object
+      properties:
+        iss:
+          const: CT-03
+        aud:
+          const: CT-06
+        workspace_id: *id004
+        case_id: *id004
+        repository_id: *id004
+        operation_id: *id004
+        attempt_id: *id004
+        manifest_digest: &id009
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        lease_generation: &id010
+          type: integer
+          minimum: 0
+        method:
+          enum:
+          - PUT
+          - GET
+          - POST
+        path: *id007
+        input_or_output_digest:
+          anyOf:
+          - *id009
+          - type: 'null'
+        max_bytes: *id010
+        exp:
+          type: integer
+          minimum: 1
+        nonce: *id004
+      required:
+      - iss
+      - aud
+      - workspace_id
+      - case_id
+      - repository_id
+      - operation_id
+      - attempt_id
+      - manifest_digest
+      - lease_generation
+      - method
+      - path
+      - input_or_output_digest
+      - max_bytes
+      - exp
+      - nonce
+      additionalProperties: false

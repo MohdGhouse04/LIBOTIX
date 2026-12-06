@@ -1,0 +1,8 @@
+Gate,HLD mechanism,Required real evidence,Status
+DG-001,"HTTPS browser app, invitation, auth/read-only connection",Separate invited device completes UC-05,Pending real release gate; mock is not evidence
+DG-002,Actual GitHub intake + CT-06 experiments,Real failed job ingested and actual control/intervention/recovery observations,Pending real release gate; mock is not evidence
+DG-003,"PostgreSQL + artifact persistence, lease recovery, restore checks",Restart and retrieve all required evidence; incomplete or safe resume,Pending real release gate; mock is not evidence
+DG-004,"Scope checks, isolated execution host, safe egress, no remote writes",Security review and adversarial tests before external users,Pending real release gate; mock is not evidence
+DG-005,"Sanitized correlation IDs, case/operation logs, health endpoints",Operator diagnoses injected failures without raw data/secrets,Pending real release gate; mock is not evidence
+DG-006,"Independent budgets, atomic reservation, cancellation, hard execution limits","Actual exhaustion test returns partial report, no new operations",Pending real release gate; mock is not evidence
+DG-007,"Version-pinned images/dependencies, deployment manifests, secret provisioning, migrations","Two clean deployments, one by teammate, smoke tests",Pending real release gate; mock is not evidence

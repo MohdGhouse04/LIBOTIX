@@ -1,0 +1,4373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Problem": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "request_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "status",
+        "request_id"
+      ],
+      "additionalProperties": false
+    },
+    "SessionMembership": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ENGINEER",
+              "REVIEWER",
+              "REPOSITORY_OWNER",
+              "ENGINEERING_LEAD",
+              "OPERATOR",
+              "TESTER"
+            ]
+          }
+        }
+      },
+      "required": [
+        "workspace_id",
+        "roles"
+      ],
+      "additionalProperties": false
+    },
+    "Session": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "memberships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SessionMembership"
+          }
+        },
+        "csrf_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "user_id",
+        "memberships",
+        "csrf_token"
+      ],
+      "additionalProperties": false
+    },
+    "Workspace": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Membership": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ENGINEER",
+              "REVIEWER",
+              "REPOSITORY_OWNER",
+              "ENGINEERING_LEAD",
+              "OPERATOR",
+              "TESTER"
+            ]
+          }
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "user_id",
+        "workspace_id",
+        "roles",
+        "active"
+      ],
+      "additionalProperties": false
+    },
+    "InviteRequest": {
+      "type": "object",
+      "properties": {
+        "github_subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ENGINEER",
+              "REVIEWER",
+              "REPOSITORY_OWNER",
+              "ENGINEERING_LEAD",
+              "OPERATOR",
+              "TESTER"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "github_subject",
+        "roles"
+      ],
+      "additionalProperties": false
+    },
+    "MembershipUpdate": {
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ENGINEER",
+              "REVIEWER",
+              "REPOSITORY_OWNER",
+              "ENGINEERING_LEAD",
+              "OPERATOR",
+              "TESTER"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "additionalProperties": false
+    },
+    "Connection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "GITHUB"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ACTIVE",
+            "REVOKED",
+            "ERROR"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "provider",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "ConnectionStart": {
+      "type": "object",
+      "properties": {
+        "connection_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "redirect_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "connection_id",
+        "redirect_url"
+      ],
+      "additionalProperties": false
+    },
+    "Repository": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "connection_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "owner_label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owner_evidence_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "connection_id",
+        "owner_label",
+        "owner_evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Grant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "repository_id",
+        "membership_id",
+        "active"
+      ],
+      "additionalProperties": false
+    },
+    "GrantRequest": {
+      "type": "object",
+      "properties": {
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "membership_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        }
+      },
+      "required": [
+        "repository_id",
+        "membership_id"
+      ],
+      "additionalProperties": false
+    },
+    "GrantUpdate": {
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "additionalProperties": false
+    },
+    "Failure": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commit_sha": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "run_attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "missing_inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "LOW",
+                "NORMAL",
+                "HIGH"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "repository_id",
+        "revision_id",
+        "commit_sha",
+        "job_id",
+        "run_attempt",
+        "observed_at",
+        "evidence_ids",
+        "missing_inputs",
+        "priority"
+      ],
+      "additionalProperties": false
+    },
+    "PriorityRequest": {
+      "type": "object",
+      "properties": {
+        "priority": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "NORMAL",
+            "HIGH"
+          ]
+        }
+      },
+      "required": [
+        "priority"
+      ],
+      "additionalProperties": false
+    },
+    "ImportRequest": {
+      "type": "object",
+      "properties": {
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "run_attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "commit_sha": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "logs": {
+          "type": "string",
+          "maxLength": 262144
+        }
+      },
+      "required": [
+        "repository_id",
+        "job_id",
+        "run_attempt",
+        "commit_sha",
+        "observed_at"
+      ],
+      "additionalProperties": false
+    },
+    "Receipt": {
+      "type": "object",
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACCEPTED",
+            "DUPLICATE",
+            "IGNORED"
+          ]
+        }
+      },
+      "required": [
+        "receipt_id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "CaseCreate": {
+      "type": "object",
+      "properties": {
+        "failure_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          },
+          "minItems": 2,
+          "maxItems": 20,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "failure_ids"
+      ],
+      "additionalProperties": false
+    },
+    "Case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "failure_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "QUEUED",
+            "RUNNING",
+            "FINALIZING",
+            "REPORT_READY"
+          ]
+        },
+        "terminal_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "UNRESOLVED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_event_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "workspace_id",
+        "failure_ids",
+        "status",
+        "terminal_reason",
+        "coverage",
+        "last_event_sequence",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false
+    },
+    "CaseStatus": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "QUEUED",
+            "RUNNING",
+            "FINALIZING",
+            "REPORT_READY"
+          ]
+        },
+        "terminal_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "UNRESOLVED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_event_sequence": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "terminal_reason",
+        "coverage",
+        "last_event_sequence"
+      ],
+      "additionalProperties": false
+    },
+    "Operation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ADMITTED",
+            "RUNNING",
+            "SUCCEEDED",
+            "FAILED",
+            "CANCELLED",
+            "INCOMPLETE"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "case_id",
+        "status",
+        "kind",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "CancelRequest": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "AVAILABLE",
+            "MISSING",
+            "EXPIRED",
+            "QUARANTINED"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id",
+        "repository_id",
+        "revision_id",
+        "artifact_id",
+        "digest",
+        "classification",
+        "origin",
+        "captured_at",
+        "availability",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "ChangeDelta": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "passing_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failing_revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "comparable": {
+          "type": "boolean"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      "required": [
+        "id",
+        "repository_id",
+        "passing_revision_id",
+        "failing_revision_id",
+        "evidence_ids",
+        "comparable",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateGroup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "failure_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "basis_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id",
+        "failure_ids",
+        "basis_evidence_ids",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "Hypothesis": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "factor_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "target_symptom_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          },
+          "minItems": 1
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "prediction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PROPOSED",
+            "REGISTERED_FOR_TEST",
+            "ASSESSED"
+          ]
+        },
+        "supersedes_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "factor_id",
+        "target_symptom_ids",
+        "evidence_ids",
+        "prediction",
+        "status",
+        "supersedes_id"
+      ],
+      "additionalProperties": false
+    },
+    "ExperimentArm": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "BASELINE",
+            "INTERVENTION",
+            "LOCAL_ALTERNATIVE",
+            "NEGATIVE_CONTROL",
+            "RECOVERY_BEHAVIOR",
+            "RECOVERY_REGRESSION"
+          ]
+        },
+        "applicability": {
+          "type": "string",
+          "enum": [
+            "REQUIRED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "expected_outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "repeat_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target_symptom_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "fixed_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "changed_factor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_applicable_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registered_predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RegisteredPredicate"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "applicability",
+        "expected_outcome",
+        "repeat_count",
+        "target_symptom_ids",
+        "fixed_conditions",
+        "changed_factor_id",
+        "not_applicable_reason",
+        "registered_predicates"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "applicability": {
+                "const": "REQUIRED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "repeat_count": {
+                "const": 5
+              },
+              "target_symptom_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1
+              },
+              "registered_predicates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RegisteredPredicate"
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "role": {
+                "const": "LOCAL_ALTERNATIVE"
+              },
+              "repeat_count": {
+                "const": 0
+              },
+              "registered_predicates": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "not_applicable_reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Experiment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "hypothesis_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policy_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "registered_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "REGISTERED",
+            "RUNNING",
+            "COMPLETE",
+            "INVALID",
+            "INCOMPLETE"
+          ]
+        },
+        "arms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExperimentArm"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "repository_id",
+        "revision_id",
+        "hypothesis_id",
+        "candidate_id",
+        "manifest_digest",
+        "policy_id",
+        "registered_at",
+        "status",
+        "arms"
+      ],
+      "additionalProperties": false
+    },
+    "ExecutionAttempt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "experiment_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "arm_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "repeat_ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "validity": {
+          "type": "string",
+          "enum": [
+            "VALID",
+            "INVALID",
+            "INCOMPLETE",
+            "PENDING"
+          ]
+        },
+        "symptom_outcome": {
+          "type": "string",
+          "enum": [
+            "PRESENT",
+            "ABSENT",
+            "MIXED",
+            "UNKNOWN"
+          ],
+          "description": "Display aggregate only. Authoritative interpretation uses exact registered per-target predicates and observations."
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "observed_context_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_symptom_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "residual_symptom_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "target_observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TargetObservation"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "experiment_id",
+        "arm_id",
+        "repeat_ordinal",
+        "manifest_digest",
+        "validity",
+        "symptom_outcome",
+        "exit_code",
+        "evidence_ids",
+        "reason",
+        "duration_ms",
+        "operation_id",
+        "observed_context_digest",
+        "started_at",
+        "finished_at",
+        "target_symptom_ids",
+        "residual_symptom_ids",
+        "target_observations"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "validity": {
+                "const": "VALID"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_observations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/TargetObservation"
+                },
+                "minItems": 1
+              },
+              "target_symptom_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1
+              },
+              "observed_context_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "started_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "finished_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Finding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "factor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_symptom_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "SUPPORTED",
+            "NOT_SUPPORTED_FOR_TESTED_HYPOTHESIS",
+            "UNRESOLVED"
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "CURRENT",
+            "STALE",
+            "UNKNOWN",
+            "EVIDENCE_REMOVED"
+          ]
+        },
+        "policy_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "failure_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id",
+        "factor_id",
+        "repository_id",
+        "revision_id",
+        "target_symptom_id",
+        "status",
+        "freshness",
+        "policy_id",
+        "rule_id",
+        "evidence_ids",
+        "reason",
+        "as_of",
+        "failure_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "SUPPORTED",
+                  "NOT_SUPPORTED_FOR_TESTED_HYPOTHESIS"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "factor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "target_symptom_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "revision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "CP-R1: always bound to a selected failure. Missing factor, symptom or revision is permitted only for UNRESOLVED. Semantic policy verifies current evidence and actual target membership."
+    },
+    "SharedFinding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "factor_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "finding_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "repository_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "CURRENT",
+            "STALE",
+            "UNKNOWN",
+            "EVIDENCE_REMOVED"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "factor_id",
+        "finding_ids",
+        "repository_ids",
+        "freshness"
+      ],
+      "additionalProperties": false
+    },
+    "RecoveryTarget": {
+      "type": "object",
+      "properties": {
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "context_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target_symptom_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          },
+          "minItems": 1
+        },
+        "patch_artifact_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "patch_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "required_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecoveryCheckPlan"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "repository_id",
+        "revision_id",
+        "context_digest",
+        "target_symptom_ids",
+        "patch_artifact_id",
+        "patch_digest",
+        "required_checks"
+      ],
+      "additionalProperties": false
+    },
+    "RecoveryVerification": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target_manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policy_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "VERIFIED_IN_SCOPE",
+            "REJECTED",
+            "UNVERIFIED"
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "CURRENT",
+            "STALE",
+            "UNKNOWN",
+            "EVIDENCE_REMOVED"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TargetCheckResult"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "candidate_id",
+        "candidate_digest",
+        "target_manifest_digest",
+        "policy_id",
+        "rule_id",
+        "status",
+        "freshness",
+        "evidence_ids",
+        "reason",
+        "as_of",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "RecoveryCandidate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "patch_artifact_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target_manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecoveryTarget"
+          },
+          "minItems": 1
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecoveryVerification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "patch_artifact_id",
+        "candidate_digest",
+        "target_manifest_digest",
+        "targets",
+        "verification"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewRequest": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "verification_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target_manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "decision",
+        "verification_id",
+        "candidate_digest",
+        "target_manifest_digest"
+      ],
+      "additionalProperties": false
+    },
+    "Review": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "verification_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target_manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "candidate_id",
+        "verification_id",
+        "candidate_digest",
+        "target_manifest_digest",
+        "decision",
+        "reviewed_at",
+        "as_of"
+      ],
+      "additionalProperties": false
+    },
+    "ReportEntry": {
+      "type": "object",
+      "properties": {
+        "failure_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "finding_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "unresolved_symptom_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "next_action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "failure_id",
+        "finding_ids",
+        "unresolved_symptom_ids",
+        "limitations",
+        "next_action"
+      ],
+      "additionalProperties": false
+    },
+    "CaseReport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "case_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReportEntry"
+          },
+          "minItems": 2
+        },
+        "shared_findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SharedFinding"
+          }
+        },
+        "candidate_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "CURRENT",
+            "STALE",
+            "UNKNOWN",
+            "EVIDENCE_REMOVED"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "case_id",
+        "version",
+        "published_at",
+        "entries",
+        "shared_findings",
+        "candidate_ids",
+        "freshness"
+      ],
+      "additionalProperties": false
+    },
+    "Usage": {
+      "type": "object",
+      "properties": {
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "test_invocations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cash_cost_inr": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accounting_status": {
+          "type": "string",
+          "enum": [
+            "KNOWN",
+            "ESTIMATED",
+            "UNKNOWN"
+          ]
+        },
+        "active_reservations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "elapsed_ms",
+        "test_invocations",
+        "input_tokens",
+        "output_tokens",
+        "cash_cost_inr",
+        "accounting_status",
+        "active_reservations"
+      ],
+      "additionalProperties": false
+    },
+    "Budget": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "admission_open": {
+          "type": "boolean"
+        },
+        "max_test_invocations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_test_invocations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_aggregate_tokens": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cash_cap_inr": {
+          "const": 0
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "reserved_aggregate_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "plan_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "deadline_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "max_hypothesis_revisions": {
+          "const": 2
+        },
+        "max_experiment_plans": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "version",
+        "admission_open",
+        "max_test_invocations",
+        "remaining_test_invocations",
+        "max_duration_seconds",
+        "remaining_aggregate_tokens",
+        "cash_cap_inr",
+        "profile",
+        "reserved_aggregate_tokens",
+        "plan_digest",
+        "deadline_at",
+        "max_hypothesis_revisions",
+        "max_experiment_plans"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetRequest": {
+      "type": "object",
+      "properties": {
+        "approved_policy_ref": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "approved_policy_ref",
+        "expected_version"
+      ],
+      "additionalProperties": false
+    },
+    "ExportRequest": {
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verification_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "CURRENT_VERIFIED",
+            "HISTORICAL"
+          ]
+        }
+      },
+      "required": [
+        "report_id",
+        "candidate_id",
+        "verification_id",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "ExportRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "report_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "candidate_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "READY",
+            "FAILED",
+            "EXPIRED"
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "CURRENT_VERIFIED",
+            "HISTORICAL"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "report_id",
+        "candidate_id",
+        "artifact_id",
+        "status",
+        "expires_at",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "DeletionCreate": {
+      "type": "object",
+      "properties": {
+        "resource_type": {
+          "type": "string",
+          "enum": [
+            "CASE",
+            "FAILURE",
+            "REPOSITORY"
+          ]
+        },
+        "resource_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "resource_type",
+        "resource_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "DeletionRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "REQUESTED",
+            "ACCESS_BLOCKED",
+            "PURGING",
+            "ACTIVE_PURGED",
+            "COMPLETE",
+            "FAILED_RETRY",
+            "EXCEPTION"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "AuditEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "request_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "occurred_at",
+        "request_id",
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "Health": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "DEGRADED",
+            "UNAVAILABLE"
+          ]
+        },
+        "queue_pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execution_active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      "required": [
+        "status",
+        "queue_pending",
+        "execution_active",
+        "reason_codes"
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationExample": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fixture_ref": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "rubric_ref": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "FROZEN"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "fixture_ref",
+        "rubric_ref",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationCreate": {
+      "type": "object",
+      "properties": {
+        "fixture_ref": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "rubric_ref": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        }
+      },
+      "required": [
+        "fixture_ref",
+        "rubric_ref"
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "example_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "example_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ADMITTED",
+            "RUNNING",
+            "SUCCEEDED",
+            "FAILED",
+            "CANCELLED",
+            "INCOMPLETE"
+          ]
+        },
+        "result_artifact_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "example_id",
+        "example_version",
+        "status",
+        "result_artifact_id"
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationRunRequest": {
+      "type": "object",
+      "properties": {
+        "example_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "example_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseline": {
+          "type": "string",
+          "enum": [
+            "THREE_ROLE",
+            "SINGLE_AGENT",
+            "NO_LLM"
+          ]
+        }
+      },
+      "required": [
+        "example_id",
+        "example_version",
+        "baseline"
+      ],
+      "additionalProperties": false
+    },
+    "ProgressEvent": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "CASE_PROGRESS",
+            "EXPERIMENT_RECORDED",
+            "FINDING_AVAILABLE",
+            "RECOVERY_AVAILABLE",
+            "CANCELLATION_ACCEPTED",
+            "REPORT_READY"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "QUEUED",
+            "RUNNING",
+            "FINALIZING",
+            "REPORT_READY"
+          ]
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "case_id",
+        "sequence",
+        "occurred_at",
+        "kind",
+        "status",
+        "operation_id",
+        "message_code"
+      ],
+      "additionalProperties": false
+    },
+    "TargetSymptom": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "failure_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "symptom_signature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "behavior_description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "test_identity": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        }
+      },
+      "required": [
+        "id",
+        "failure_id",
+        "symptom_signature",
+        "behavior_description",
+        "test_identity",
+        "observed_evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "Factor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "DEPENDENCY_CHANGE",
+            "LOCAL_CODE_CHANGE",
+            "OTHER"
+          ]
+        },
+        "canonical_definition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "equivalence_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "kind",
+        "canonical_definition",
+        "equivalence_conditions",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceLink": {
+      "type": "object",
+      "properties": {
+        "owner_kind": {
+          "type": "string",
+          "enum": [
+            "HYPOTHESIS",
+            "EXPERIMENT",
+            "EXECUTION_ATTEMPT",
+            "FINDING",
+            "RECOVERY_VERIFICATION",
+            "CASE_REPORT"
+          ]
+        },
+        "owner_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "evidence_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "link_purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "owner_kind",
+        "owner_id",
+        "evidence_id",
+        "link_purpose"
+      ],
+      "additionalProperties": false
+    },
+    "DecisionPolicyView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "policy_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "approval_status": {
+          "type": "string",
+          "enum": [
+            "PROPOSED",
+            "APPROVED",
+            "RETIRED"
+          ]
+        },
+        "effective_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rules_summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "policy_kind",
+        "digest",
+        "approval_status",
+        "effective_at",
+        "rules_summary"
+      ],
+      "additionalProperties": false
+    },
+    "TargetCheckResult": {
+      "type": "object",
+      "properties": {
+        "target_symptom_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "check_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "check_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "TARGET_BEHAVIOR",
+            "REGRESSION"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "validity": {
+          "type": "string",
+          "enum": [
+            "VALID",
+            "INVALID",
+            "INCOMPLETE"
+          ]
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Private immutable canonical bundle artifact; per-repo patch artifact/digest and required checks are on targets. candidate_digest = SHA-256 of canonical bundle bytes."
+          }
+        }
+      },
+      "required": [
+        "target_symptom_id",
+        "repository_id",
+        "revision_id",
+        "check_id",
+        "check_digest",
+        "kind",
+        "outcome",
+        "validity",
+        "attempt_id",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "WorkspacePage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Workspace"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "MembershipPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Membership"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "ConnectionPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Connection"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "RepositoryPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Repository"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "GrantPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Grant"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "FailurePage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Failure"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "CasePage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Case"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "EvidencePage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "ChangeDeltaPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChangeDelta"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateGroupPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CandidateGroup"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "HypothesisPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hypothesis"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "ExperimentPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experiment"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "ExecutionAttemptPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExecutionAttempt"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "FindingPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finding"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "SharedFindingPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SharedFinding"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "RecoveryCandidatePage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecoveryCandidate"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "TargetSymptomPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TargetSymptom"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "FactorPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Factor"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceLinkPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceLink"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Review"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "AuditEventPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditEvent"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationExamplePage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvaluationExample"
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "StagedInput": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SOURCE",
+            "WHEEL_BUNDLE",
+            "PATCH",
+            "CHECK_BUNDLE",
+            "BASE_IMAGE"
+          ]
+        }
+      },
+      "required": [
+        "artifact_id",
+        "digest",
+        "size_bytes",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "ExecutionManifest": {
+      "type": "object",
+      "properties": {
+        "experiment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "arm_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "context_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policy_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "check_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StagedInput"
+          },
+          "minItems": 1
+        },
+        "approved_runner_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "test_selector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Short-lived EdDSA signed capability; identical identity and manifest digest to header; verify method, exact path, scope, fence, expiry and nonce before any side effect."
+        },
+        "arm_role": {
+          "type": "string",
+          "enum": [
+            "BASELINE",
+            "INTERVENTION",
+            "LOCAL_ALTERNATIVE",
+            "NEGATIVE_CONTROL",
+            "RECOVERY_BEHAVIOR",
+            "RECOVERY_REGRESSION"
+          ]
+        },
+        "factor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intervention_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prediction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Short-lived EdDSA signed capability; identical identity and manifest digest to header; verify method, exact path, scope, fence, expiry and nonce before any side effect."
+        },
+        "control_expected_outcome": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Short-lived EdDSA signed capability; identical identity and manifest digest to header; verify method, exact path, scope, fence, expiry and nonce before any side effect."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registered_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "cpu_millicores": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648
+        },
+        "scratch_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648
+        },
+        "registered_predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RegisteredPredicate"
+          },
+          "minItems": 1
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "arm_id",
+        "repository_id",
+        "revision_id",
+        "context_digest",
+        "policy_id",
+        "check_digest",
+        "inputs",
+        "approved_runner_id",
+        "test_selector",
+        "arm_role",
+        "factor_id",
+        "intervention_digest",
+        "prediction",
+        "control_expected_outcome",
+        "registered_at",
+        "timeout_seconds",
+        "cpu_millicores",
+        "memory_bytes",
+        "scratch_bytes",
+        "registered_predicates",
+        "workspace_id",
+        "case_id"
+      ],
+      "additionalProperties": false
+    },
+    "LaunchRequest": {
+      "type": "object",
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "repeat_ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lease_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Short-lived EdDSA signed capability; identical identity and manifest digest to header; verify method, exact path, scope, fence, expiry and nonce before any side effect."
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "manifest": {
+          "$ref": "#/$defs/ExecutionManifest"
+        },
+        "manifest_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "manifest_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "operation_id",
+        "case_id",
+        "attempt_id",
+        "repeat_ordinal",
+        "lease_generation",
+        "capability",
+        "expires_at",
+        "manifest_digest",
+        "manifest",
+        "manifest_key_id",
+        "manifest_signature"
+      ],
+      "additionalProperties": false
+    },
+    "ExecutionOutput": {
+      "type": "object",
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "STDOUT",
+            "STDERR",
+            "CHECK_OBSERVATION",
+            "HARNESS_METADATA"
+          ]
+        }
+      },
+      "required": [
+        "digest",
+        "size_bytes",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "SupervisorReceipt": {
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "lease_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "STAGING",
+            "QUEUED",
+            "RUNNING",
+            "COMPLETE",
+            "CANCELLED",
+            "INVALID",
+            "INCOMPLETE"
+          ]
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Short-lived EdDSA signed capability; identical identity and manifest digest to header; verify method, exact path, scope, fence, expiry and nonce before any side effect."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExecutionOutput"
+          }
+        },
+        "runtime_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_context_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "termination": {
+          "type": "string",
+          "enum": [
+            "EXITED",
+            "TIMED_OUT",
+            "RESOURCE_LIMIT",
+            "CANCELLED",
+            "INFRASTRUCTURE_ERROR",
+            "NOT_STARTED"
+          ]
+        },
+        "receipt_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "receipt_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "description": "Ed25519 signature over RFC 8785 canonical receipt excluding signature field, including key ID; signature authenticates provenance, not semantic validity."
+        }
+      },
+      "required": [
+        "attempt_id",
+        "operation_id",
+        "lease_generation",
+        "manifest_digest",
+        "status",
+        "started_at",
+        "finished_at",
+        "exit_code",
+        "reason",
+        "outputs",
+        "runtime_digest",
+        "observed_context_digest",
+        "termination",
+        "receipt_key_id",
+        "receipt_signature"
+      ],
+      "additionalProperties": false
+    },
+    "CancelAttempt": {
+      "type": "object",
+      "properties": {
+        "lease_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Short-lived EdDSA signed capability; identical identity and manifest digest to header; verify method, exact path, scope, fence, expiry and nonce before any side effect."
+        }
+      },
+      "required": [
+        "lease_generation",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "InputReceipt": {
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "attempt_id",
+        "digest",
+        "size_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "RegisteredPredicate": {
+      "type": "object",
+      "properties": {
+        "target_symptom_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "check_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "check_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "TARGET_SYMPTOM",
+            "NEUTRAL_CONTROL",
+            "TARGET_BEHAVIOR",
+            "REGRESSION"
+          ]
+        },
+        "expected_outcome": {
+          "enum": [
+            "PRESENT",
+            "ABSENT",
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "target_symptom_id",
+        "check_id",
+        "check_digest",
+        "kind",
+        "expected_outcome"
+      ],
+      "additionalProperties": false
+    },
+    "TargetObservation": {
+      "type": "object",
+      "properties": {
+        "target_symptom_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "check_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "check_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "outcome": {
+          "enum": [
+            "PRESENT",
+            "ABSENT",
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "validity": {
+          "enum": [
+            "VALID",
+            "INVALID",
+            "INCOMPLETE"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "required": [
+        "target_symptom_id",
+        "check_id",
+        "check_digest",
+        "outcome",
+        "validity",
+        "evidence_ids"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "validity": {
+                "const": "VALID"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "PRESENT",
+                  "ABSENT",
+                  "PASS",
+                  "FAIL"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RecoveryCheckPlan": {
+      "type": "object",
+      "properties": {
+        "target_symptom_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "check_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "check_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "TARGET_BEHAVIOR",
+            "REGRESSION"
+          ]
+        },
+        "baseline_expected": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "candidate_expected": {
+          "const": "PASS"
+        },
+        "repeat_count": {
+          "const": 5
+        }
+      },
+      "required": [
+        "target_symptom_id",
+        "check_id",
+        "check_digest",
+        "kind",
+        "baseline_expected",
+        "candidate_expected",
+        "repeat_count"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityClaims": {
+      "type": "object",
+      "properties": {
+        "iss": {
+          "const": "CT-03"
+        },
+        "aud": {
+          "const": "CT-06"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "repository_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "lease_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "method": {
+          "enum": [
+            "PUT",
+            "GET",
+            "POST"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "input_or_output_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nonce": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "iss",
+        "aud",
+        "workspace_id",
+        "case_id",
+        "repository_id",
+        "operation_id",
+        "attempt_id",
+        "manifest_digest",
+        "lease_generation",
+        "method",
+        "path",
+        "input_or_output_digest",
+        "max_bytes",
+        "exp",
+        "nonce"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
