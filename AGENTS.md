@@ -4,6 +4,9 @@ Libotix investigates cross-repository CI failures through controlled experiments
 
 ## Sources of truth
 
+- Follow `docs/CONVENTIONS.md` for approved coding and engineering conventions.
+- Follow SECURITY.md for security controls, required verification evidence and vulnerability reporting.
+- Use `docs/IMPLEMENTATION_PLAN.md` for dependency-ordered tasks and acceptance criteria; execute only the owner-approved task.
 - Read `docs/RECONCILED_BASELINE_R1.md` (R1, the governing reconciled decisions) and use `docs/README.md` to find task-specific specifications, document precedence and authoritative contracts.
 - R1 supersedes conflicting legacy decisions; retain mandatory safety and product requirements. If a conflict remains, stop the affected task and ask the owner, quoting both sources and identifying their sections.
 - Consult R1-02 (causal policy, CP-R1), R1-03 (recovery policy, RP-R1), R1-04 (wire contracts and access), and R1-05 (execution trust) when touching those responsibilities.
@@ -11,6 +14,7 @@ Libotix investigates cross-repository CI failures through controlled experiments
 
 ## Always
 
+- Read `docs/PROGRESS.md` before starting an assigned task. Update it at every meaningful task checkpoint, task completion or interruption, blocker, handover, phase entry, phase exit and phase transition. Record actual verification evidence and never mark a task or phase complete without satisfying its acceptance criteria and required approvals. Respect explicit read-only instructions.
 - Run `git status --short` before editing; preserve user changes. Work on the assigned task and its requirement/acceptance IDs only.
 - For behavior changes, establish a failing test or explicit acceptance check first. Run relevant checks and review the diff, including new files.
 - Agents propose; the deterministic controller admits work and the verifier determines outcomes. Follow the R1 evidence, budget and abstention rules.

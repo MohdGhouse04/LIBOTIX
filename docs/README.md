@@ -84,6 +84,10 @@ The priority order above governs these files. R1 overrides conflicting legacy ru
 
 ## Root-level control and evidence files
 
+- [CONVENTIONS.md](CONVENTIONS.md): approved coding and engineering conventions.
+- [SECURITY.md](../SECURITY.md): security controls, verification evidence and vulnerability reporting.
+- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): dependency-ordered tasks and acceptance criteria.
+- [PROGRESS.md](PROGRESS.md): work-package status, verification evidence and handover.
 - [RECONCILED_BASELINE_R1.md](RECONCILED_BASELINE_R1.md): governing design decisions and qualification constraints.
 - [IMPLEMENTATION_GATES.md](IMPLEMENTATION_GATES.md): implementation sequence and required phase-exit evidence; not a substitute for requirements.
 - [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json): original import provenance and hashes. This index is subsequently expanded; the historical manifest is not regenerated.
