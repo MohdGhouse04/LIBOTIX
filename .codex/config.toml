@@ -1,0 +1,7 @@
+# Libotix project settings for Codex. AGENTS.md rules still apply.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "user"
+
+[sandbox_workspace_write]
+network_access = false

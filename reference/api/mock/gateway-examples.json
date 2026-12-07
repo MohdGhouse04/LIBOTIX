@@ -1,0 +1,202 @@
+{
+  "EvidenceReference": {
+    "evidence_id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": "10000000-0000-4000-8000-000000000001",
+    "excerpt": "xxxxxxx",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "excerpt_digest": "7b70d3ab4c7641542e1f158b458eeae7cfb7bdb815d4110cc6178bafcfdf43f8",
+    "source_byte_start": 0,
+    "source_byte_end": 7,
+    "transformation_version": "identity-v1"
+  },
+  "EvidenceReadRequest": {
+    "case_id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": "10000000-0000-4000-8000-000000000001",
+    "selector_kind": "METADATA",
+    "selector": "xxxxxxx",
+    "max_bytes": 1
+  },
+  "EvidenceReadResult": {
+    "items": [],
+    "truncated": false,
+    "limitations": [],
+    "outcome": "EMPTY"
+  },
+  "GatewayRequest": {
+    "invocation_id": "10000000-0000-4000-8000-000000000001",
+    "operation_id": "10000000-0000-4000-8000-000000000001",
+    "workspace_id": "10000000-0000-4000-8000-000000000001",
+    "case_id": "10000000-0000-4000-8000-000000000001",
+    "actor_id": "10000000-0000-4000-8000-000000000001",
+    "role": "INVESTIGATOR",
+    "logical_model": "investigation-default",
+    "context": [],
+    "prompt_template_version": "xxxxxxx",
+    "data_classification": "PUBLIC",
+    "reservation_id": "10000000-0000-4000-8000-000000000001",
+    "max_input_tokens": 1,
+    "max_output_tokens": 1,
+    "timeout_ms": 1,
+    "request_id": "10000000-0000-4000-8000-000000000001",
+    "role_packet": {
+      "case_id": "10000000-0000-4000-8000-000000000001",
+      "role": "INVESTIGATOR",
+      "target_symptom_ids": [
+        "10000000-0000-4000-8000-000000000001"
+      ],
+      "repository_revision_ids": [
+        "10000000-0000-4000-8000-000000000001"
+      ],
+      "hypothesis_ids": [],
+      "finding_ids": [],
+      "evidence_ids": [
+        "10000000-0000-4000-8000-000000000001"
+      ],
+      "observation_ids": [],
+      "allowed_selector_kinds": [
+        "DIFF",
+        "TEXT"
+      ],
+      "remaining_aggregate_tokens": 34000
+    }
+  },
+  "HypothesisProposal": {
+    "kind": "HYPOTHESIS",
+    "factor_description": "xxxxxxx",
+    "target_symptom_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "evidence_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "prediction": "xxxxxxx",
+    "intervention_description": "xxxxxxx"
+  },
+  "ChallengeProposal": {
+    "kind": "CHALLENGE",
+    "hypothesis_id": "10000000-0000-4000-8000-000000000001",
+    "evidence_ids": [],
+    "competing_explanation": "xxxxxxx",
+    "control_expectations": [],
+    "limitations": []
+  },
+  "RecoveryProposal": {
+    "kind": "RECOVERY",
+    "finding_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": "10000000-0000-4000-8000-000000000001",
+    "patch": "xxxxxxx",
+    "target_symptom_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ]
+  },
+  "ReportProposal": {
+    "kind": "REPORT_SYNTHESIS",
+    "evidence_ids": [],
+    "summary": "xxxxxxx"
+  },
+  "GatewaySuccess": {
+    "invocation_id": "10000000-0000-4000-8000-000000000001",
+    "status": "SUCCEEDED",
+    "provider": "xxxxxxx",
+    "actual_model": "xxxxxxx",
+    "finish_reason": "xxxxxxx",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cash_cost_inr": null,
+    "accounting_status": "UNKNOWN",
+    "redaction_count": 0,
+    "proposal": {
+      "kind": "HYPOTHESIS",
+      "factor_description": "xxxxxxx",
+      "target_symptom_ids": [
+        "10000000-0000-4000-8000-000000000001"
+      ],
+      "evidence_ids": [
+        "10000000-0000-4000-8000-000000000001"
+      ],
+      "prediction": "xxxxxxx",
+      "intervention_description": "xxxxxxx"
+    },
+    "reasoning_tokens": null
+  },
+  "GatewayError": {
+    "invocation_id": "10000000-0000-4000-8000-000000000001",
+    "status": "FAILED",
+    "reason": "RATE_LIMITED",
+    "safe_to_retry": true,
+    "retry_after_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cash_cost_inr": null,
+    "accounting_status": "UNKNOWN",
+    "reasoning_tokens": null
+  },
+  "GatewayResponse": {
+    "invocation_id": "10000000-0000-4000-8000-000000000001",
+    "status": "SUCCEEDED",
+    "provider": "xxxxxxx",
+    "actual_model": "xxxxxxx",
+    "finish_reason": "xxxxxxx",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cash_cost_inr": null,
+    "accounting_status": "UNKNOWN",
+    "redaction_count": 0,
+    "proposal": {
+      "kind": "HYPOTHESIS",
+      "factor_description": "xxxxxxx",
+      "target_symptom_ids": [
+        "10000000-0000-4000-8000-000000000001"
+      ],
+      "evidence_ids": [
+        "10000000-0000-4000-8000-000000000001"
+      ],
+      "prediction": "xxxxxxx",
+      "intervention_description": "xxxxxxx"
+    },
+    "reasoning_tokens": null
+  },
+  "UUID": "10000000-0000-4000-8000-000000000001",
+  "RolePacket": {
+    "case_id": "10000000-0000-4000-8000-000000000001",
+    "role": "INVESTIGATOR",
+    "target_symptom_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "repository_revision_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "hypothesis_ids": [],
+    "finding_ids": [],
+    "evidence_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "observation_ids": [],
+    "allowed_selector_kinds": [
+      "DIFF",
+      "TEXT"
+    ],
+    "remaining_aggregate_tokens": 34000
+  },
+  "NoProposal": {
+    "kind": "NO_PROPOSAL",
+    "reason": "INSUFFICIENT_EVIDENCE",
+    "limitation": "No complete delta"
+  },
+  "NeedEvidence": {
+    "kind": "NEED_EVIDENCE",
+    "request": {
+      "case_id": "10000000-0000-4000-8000-000000000001",
+      "repository_id": "10000000-0000-4000-8000-000000000001",
+      "revision_id": "10000000-0000-4000-8000-000000000001",
+      "selector_kind": "METADATA",
+      "selector": "xxxxxxx",
+      "max_bytes": 1
+    }
+  }
+}

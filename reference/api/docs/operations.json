@@ -1,0 +1,1014 @@
+[
+  {
+    "id": "beginLogin",
+    "m": "get",
+    "p": "/auth/github/start",
+    "out": null,
+    "body": null,
+    "roles": "public",
+    "rule": "oauth-start",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 303,
+    "redirect": true
+  },
+  {
+    "id": "finishLogin",
+    "m": "get",
+    "p": "/auth/github/callback",
+    "out": null,
+    "body": null,
+    "roles": "public",
+    "rule": "oauth-callback",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 303,
+    "redirect": true
+  },
+  {
+    "id": "getSession",
+    "m": "get",
+    "p": "/session",
+    "out": "Session",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "self",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 200
+  },
+  {
+    "id": "logout",
+    "m": "post",
+    "p": "/session/logout",
+    "out": null,
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "self",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 204,
+    "noidem": true
+  },
+  {
+    "id": "listWorkspaces",
+    "m": "get",
+    "p": "/workspaces",
+    "out": "WorkspacePage",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "membership",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listMemberships",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/memberships",
+    "out": "MembershipPage",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "self-or-operator",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "inviteMember",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/memberships",
+    "out": "Membership",
+    "body": "InviteRequest",
+    "roles": "P",
+    "rule": "delegated-membership",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 201
+  },
+  {
+    "id": "getMembership",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/memberships/{membership_id}",
+    "out": "Membership",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "self-or-operator",
+    "fr": [
+      "SEC-003"
+    ],
+    "code": 200,
+    "etag_out": true
+  },
+  {
+    "id": "updateMembership",
+    "m": "patch",
+    "p": "/workspaces/{workspace_id}/memberships/{membership_id}",
+    "out": "Membership",
+    "body": "MembershipUpdate",
+    "roles": "P",
+    "rule": "delegated-membership",
+    "fr": [
+      "SEC-001",
+      "SEC-003"
+    ],
+    "code": 200,
+    "etag": true
+  },
+  {
+    "id": "startConnection",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/source-connections/start",
+    "out": "ConnectionStart",
+    "body": null,
+    "roles": "E O",
+    "rule": "connection-delegated",
+    "fr": [
+      "INT-006",
+      "CTL-001"
+    ],
+    "code": 201
+  },
+  {
+    "id": "completeConnection",
+    "m": "get",
+    "p": "/integrations/github/installation/callback",
+    "out": null,
+    "body": null,
+    "roles": "E O",
+    "rule": "installation-callback",
+    "fr": [
+      "INT-006",
+      "SEC-001"
+    ],
+    "code": 303,
+    "redirect": true
+  },
+  {
+    "id": "listConnections",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/source-connections",
+    "out": "ConnectionPage",
+    "body": null,
+    "roles": "E R O L P",
+    "rule": "connection-read",
+    "fr": [
+      "INT-006"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "revokeConnection",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/source-connections/{connection_id}/revoke",
+    "out": "Connection",
+    "body": null,
+    "roles": "O P",
+    "rule": "connection-revoke",
+    "fr": [
+      "SEC-001",
+      "CTL-001"
+    ],
+    "code": 200
+  },
+  {
+    "id": "listRepositories",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/repositories",
+    "out": "RepositoryPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "repository",
+    "fr": [
+      "INT-006",
+      "OUT-006"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listGrants",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/repository-grants",
+    "out": "GrantPage",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "own-or-delegated",
+    "fr": [
+      "SEC-001"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "createGrant",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/repository-grants",
+    "out": "Grant",
+    "body": "GrantRequest",
+    "roles": "O P",
+    "rule": "grant-delegated",
+    "fr": [
+      "SEC-001",
+      "INT-006"
+    ],
+    "code": 201
+  },
+  {
+    "id": "getGrant",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/repository-grants/{grant_id}",
+    "out": "Grant",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "own-or-delegated",
+    "fr": [
+      "SEC-001"
+    ],
+    "code": 200,
+    "etag_out": true
+  },
+  {
+    "id": "updateGrant",
+    "m": "patch",
+    "p": "/workspaces/{workspace_id}/repository-grants/{grant_id}",
+    "out": "Grant",
+    "body": "GrantUpdate",
+    "roles": "O P",
+    "rule": "grant-delegated",
+    "fr": [
+      "SEC-001"
+    ],
+    "code": 200,
+    "etag": true
+  },
+  {
+    "id": "githubWebhook",
+    "m": "post",
+    "p": "/webhooks/github",
+    "out": "Receipt",
+    "body": null,
+    "roles": "github",
+    "rule": "webhook",
+    "fr": [
+      "INT-002",
+      "INT-004",
+      "INT-005"
+    ],
+    "code": 202,
+    "webhook": true
+  },
+  {
+    "id": "importFailure",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/failures/import",
+    "out": "Operation",
+    "body": "ImportRequest",
+    "roles": "E T",
+    "rule": "repo-import",
+    "fr": [
+      "INT-002",
+      "INT-003",
+      "INT-004"
+    ],
+    "code": 202
+  },
+  {
+    "id": "listFailures",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/failures",
+    "out": "FailurePage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "repository",
+    "fr": [
+      "INT-002",
+      "INT-003",
+      "INT-005",
+      "INT-007"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "getFailure",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/failures/{failure_id}",
+    "out": "Failure",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "repository",
+    "fr": [
+      "INT-002",
+      "INT-003",
+      "INT-007",
+      "OUT-006"
+    ],
+    "code": 200
+  },
+  {
+    "id": "setFailurePriority",
+    "m": "patch",
+    "p": "/workspaces/{workspace_id}/failures/{failure_id}",
+    "out": "Failure",
+    "body": "PriorityRequest",
+    "roles": "E",
+    "rule": "repository",
+    "fr": [
+      "OUT-007"
+    ],
+    "code": 200,
+    "etag": true
+  },
+  {
+    "id": "createCase",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/cases",
+    "out": "Case",
+    "body": "CaseCreate",
+    "roles": "E T",
+    "rule": "case-create",
+    "fr": [
+      "INT-001",
+      "INT-007",
+      "CTL-004"
+    ],
+    "code": 202
+  },
+  {
+    "id": "listCases",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases",
+    "out": "CasePage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "OUT-003"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "getCase",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}",
+    "out": "Case",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "OUT-003",
+      "OUT-005"
+    ],
+    "code": 200
+  },
+  {
+    "id": "getCaseStatus",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/status",
+    "out": "CaseStatus",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "case-status",
+    "fr": [
+      "OUT-005",
+      "CTL-004"
+    ],
+    "code": 200
+  },
+  {
+    "id": "cancelCase",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/cancel",
+    "out": "CaseStatus",
+    "body": "CancelRequest",
+    "roles": "E L P T",
+    "rule": "case-cancel",
+    "fr": [
+      "CTL-004"
+    ],
+    "code": 202
+  },
+  {
+    "id": "getOperation",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/operations/{operation_id}",
+    "out": "Operation",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "operation-status",
+    "fr": [
+      "OUT-005",
+      "CTL-004"
+    ],
+    "code": 200
+  },
+  {
+    "id": "streamCaseEvents",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/events",
+    "out": null,
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "OUT-005",
+      "SEC-001"
+    ],
+    "code": 200,
+    "sse": true
+  },
+  {
+    "id": "listEvidence",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/evidence",
+    "out": "EvidencePage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "EVD-001",
+      "EVD-003",
+      "INT-003",
+      "SEC-002"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listChangeDeltas",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/change-deltas",
+    "out": "ChangeDeltaPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "EVD-002"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listCandidateGroups",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/candidate-groups",
+    "out": "CandidateGroupPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "INV-001"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listHypotheses",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/hypotheses",
+    "out": "HypothesisPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "INV-002",
+      "INV-003",
+      "INV-004",
+      "INV-005"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listExperiments",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/experiments",
+    "out": "ExperimentPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "EXP-001",
+      "EXP-002",
+      "EXP-003",
+      "EXP-004",
+      "EXP-005"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listAttempts",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/execution-attempts",
+    "out": "ExecutionAttemptPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "EXP-001",
+      "EXP-006"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listFindings",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/findings",
+    "out": "FindingPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "VER-001",
+      "VER-003",
+      "VER-004",
+      "VER-005",
+      "CTL-002"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listSharedFindings",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/shared-findings",
+    "out": "SharedFindingPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "VER-002"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listCandidates",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates",
+    "out": "RecoveryCandidatePage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "REC-001",
+      "REC-002",
+      "REC-003",
+      "REC-004"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listTargetSymptoms",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/target-symptoms",
+    "out": "TargetSymptomPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "INT-002",
+      "VER-004",
+      "EXP-001"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listFactors",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/factors",
+    "out": "FactorPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "INV-002",
+      "VER-001",
+      "VER-002",
+      "VER-003"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "listEvidenceLinks",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/evidence-links",
+    "out": "EvidenceLinkPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "EVD-003",
+      "INV-004"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "getDecisionPolicy",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/decision-policies/{policy_id}",
+    "out": "DecisionPolicyView",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "VER-001",
+      "REC-004",
+      "EVD-003"
+    ],
+    "code": 200
+  },
+  {
+    "id": "getEvidence",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/evidence/{evidence_id}",
+    "out": "Evidence",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "EVD-003",
+      "SEC-001"
+    ],
+    "code": 200
+  },
+  {
+    "id": "downloadArtifact",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/artifacts/{artifact_id}/content",
+    "out": null,
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "EVD-003",
+      "SEC-001"
+    ],
+    "code": 200,
+    "binary": true
+  },
+  {
+    "id": "getCandidate",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates/{candidate_id}",
+    "out": "RecoveryCandidate",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "REC-001",
+      "REC-004",
+      "CTL-002"
+    ],
+    "code": 200,
+    "etag_out": true
+  },
+  {
+    "id": "listReviews",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates/{candidate_id}/reviews",
+    "out": "ReviewPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "CTL-003"
+    ],
+    "code": 200,
+    "paged": true,
+    "etag_out": true
+  },
+  {
+    "id": "recordReview",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates/{candidate_id}/reviews",
+    "out": "Review",
+    "body": "ReviewRequest",
+    "roles": "R",
+    "rule": "review-current",
+    "fr": [
+      "CTL-002",
+      "CTL-003",
+      "CTL-001"
+    ],
+    "code": 201
+  },
+  {
+    "id": "getReport",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/report",
+    "out": "CaseReport",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "OUT-001",
+      "OUT-003",
+      "VER-004",
+      "VER-005"
+    ],
+    "code": 200
+  },
+  {
+    "id": "getUsage",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/usage",
+    "out": "Usage",
+    "body": null,
+    "roles": "E R L P T",
+    "rule": "usage",
+    "fr": [
+      "OUT-002"
+    ],
+    "code": 200
+  },
+  {
+    "id": "getBudget",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/budget",
+    "out": "Budget",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "budget",
+    "fr": [
+      "CTL-004",
+      "OUT-002"
+    ],
+    "code": 200,
+    "etag_out": true
+  },
+  {
+    "id": "updateBudget",
+    "m": "patch",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/budget",
+    "out": "Budget",
+    "body": "BudgetRequest",
+    "roles": "L P",
+    "rule": "approved-budget",
+    "fr": [
+      "CTL-004"
+    ],
+    "code": 200,
+    "etag": true
+  },
+  {
+    "id": "findHistoricalEvidence",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/historical-findings",
+    "out": "FindingPage",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "case",
+    "fr": [
+      "INV-006"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "createExport",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/exports",
+    "out": "ExportRecord",
+    "body": "ExportRequest",
+    "roles": "E R O L T",
+    "rule": "export",
+    "fr": [
+      "OUT-004",
+      "CTL-002",
+      "CTL-001"
+    ],
+    "code": 202
+  },
+  {
+    "id": "getExport",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/exports/{export_id}",
+    "out": "ExportRecord",
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "export",
+    "fr": [
+      "OUT-004"
+    ],
+    "code": 200
+  },
+  {
+    "id": "downloadExport",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/cases/{case_id}/exports/{export_id}/content",
+    "out": null,
+    "body": null,
+    "roles": "E R O L T",
+    "rule": "export",
+    "fr": [
+      "OUT-004",
+      "SEC-001",
+      "CTL-002"
+    ],
+    "code": 200,
+    "binary": true
+  },
+  {
+    "id": "listAudit",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/audit-events",
+    "out": "AuditEventPage",
+    "body": null,
+    "roles": "E R O L P T",
+    "rule": "audit",
+    "fr": [
+      "SEC-001",
+      "SEC-003"
+    ],
+    "code": 200,
+    "paged": true
+  },
+  {
+    "id": "requestDeletion",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/deletion-requests",
+    "out": "DeletionRequest",
+    "body": "DeletionCreate",
+    "roles": "E O L T",
+    "rule": "deletion",
+    "fr": [
+      "SEC-001"
+    ],
+    "code": 202
+  },
+  {
+    "id": "getDeletion",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/deletion-requests/{deletion_id}",
+    "out": "DeletionRequest",
+    "body": null,
+    "roles": "E O L P T",
+    "rule": "deletion-status",
+    "fr": [
+      "SEC-001"
+    ],
+    "code": 200
+  },
+  {
+    "id": "getOperationalHealth",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/operations-health",
+    "out": "Health",
+    "body": null,
+    "roles": "P",
+    "rule": "operator-metadata",
+    "fr": [],
+    "code": 200,
+    "asr": "ASR-8"
+  },
+  {
+    "id": "listEvaluationExamples",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/evaluation-examples",
+    "out": "EvaluationExamplePage",
+    "body": null,
+    "roles": "T",
+    "rule": "tester",
+    "fr": [],
+    "code": 200,
+    "asr": "ASR-5",
+    "paged": true
+  },
+  {
+    "id": "createEvaluationExample",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/evaluation-examples",
+    "out": "EvaluationExample",
+    "body": "EvaluationCreate",
+    "roles": "T",
+    "rule": "tester",
+    "fr": [],
+    "code": 201,
+    "asr": "ASR-5"
+  },
+  {
+    "id": "startEvaluation",
+    "m": "post",
+    "p": "/workspaces/{workspace_id}/evaluation-runs",
+    "out": "EvaluationRun",
+    "body": "EvaluationRunRequest",
+    "roles": "T",
+    "rule": "tester",
+    "fr": [],
+    "code": 202,
+    "asr": "ASR-5"
+  },
+  {
+    "id": "getEvaluationRun",
+    "m": "get",
+    "p": "/workspaces/{workspace_id}/evaluation-runs/{evaluation_run_id}",
+    "out": "EvaluationRun",
+    "body": null,
+    "roles": "T",
+    "rule": "tester",
+    "fr": [],
+    "code": 200,
+    "asr": "ASR-5"
+  },
+  {
+    "id": "stageAttemptInput",
+    "m": "put",
+    "p": "/attempts/{attempt_id}/inputs/{digest}",
+    "out": "InputReceipt",
+    "body": null,
+    "roles": "worker",
+    "rule": "supervisor",
+    "fr": [
+      "EXP-003",
+      "EXP-006",
+      "CTL-001",
+      "CTL-004"
+    ],
+    "code": 201,
+    "upload": true
+  },
+  {
+    "id": "launchAttempt",
+    "m": "put",
+    "p": "/attempts/{attempt_id}",
+    "out": "SupervisorReceipt",
+    "body": "LaunchRequest",
+    "roles": "worker",
+    "rule": "supervisor",
+    "fr": [
+      "EXP-003",
+      "EXP-006",
+      "CTL-001",
+      "CTL-004"
+    ],
+    "code": 202
+  },
+  {
+    "id": "getAttemptReceipt",
+    "m": "get",
+    "p": "/attempts/{attempt_id}",
+    "out": "SupervisorReceipt",
+    "body": null,
+    "roles": "worker",
+    "rule": "supervisor",
+    "fr": [
+      "EXP-003",
+      "EXP-006",
+      "CTL-001",
+      "CTL-004"
+    ],
+    "code": 200
+  },
+  {
+    "id": "cancelAttempt",
+    "m": "post",
+    "p": "/attempts/{attempt_id}/cancel",
+    "out": "SupervisorReceipt",
+    "body": "CancelAttempt",
+    "roles": "worker",
+    "rule": "supervisor",
+    "fr": [
+      "EXP-003",
+      "EXP-006",
+      "CTL-001",
+      "CTL-004"
+    ],
+    "code": 202
+  },
+  {
+    "id": "downloadAttemptOutput",
+    "m": "get",
+    "p": "/attempts/{attempt_id}/outputs/{digest}",
+    "out": null,
+    "body": null,
+    "roles": "worker",
+    "rule": "supervisor",
+    "fr": [
+      "EXP-003",
+      "EXP-006",
+      "CTL-001",
+      "CTL-004"
+    ],
+    "code": 200,
+    "binary": true
+  }
+]

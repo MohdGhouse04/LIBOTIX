@@ -1,0 +1,855 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "OperationReady": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.OperationReady.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "INTAKE",
+                "INVESTIGATION",
+                "EXECUTION",
+                "FINALIZATION",
+                "EXPORT",
+                "GOVERNANCE",
+                "EVALUATION"
+              ]
+            },
+            "not_before": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "operation_id",
+            "kind",
+            "not_before"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "OperationSettled": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.OperationSettled.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "lease_generation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "SUCCEEDED",
+                "FAILED",
+                "CANCELLED",
+                "INCOMPLETE"
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation_id",
+            "lease_generation",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "CaseProgressed": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.CaseProgressed.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "QUEUED",
+                "RUNNING",
+                "FINALIZING",
+                "REPORT_READY"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "message_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "sequence",
+            "status",
+            "kind",
+            "message_code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "CancellationAccepted": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.CancellationAccepted.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "accepted_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "reason",
+            "accepted_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ObservationRecorded": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.ObservationRecorded.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "attempt_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "lease_generation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "manifest_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "validity": {
+              "type": "string",
+              "enum": [
+                "VALID",
+                "INVALID",
+                "INCOMPLETE"
+              ]
+            }
+          },
+          "required": [
+            "attempt_id",
+            "operation_id",
+            "lease_generation",
+            "manifest_digest",
+            "validity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "FindingIssued": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.FindingIssued.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "finding_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "policy_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "rule_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "finding_id",
+            "policy_id",
+            "rule_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ReportPublished": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.ReportPublished.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "report_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "report_id",
+            "version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetExhausted": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.BudgetExhausted.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "budget_version": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "limit_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "budget_version",
+            "limit_code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "DeletionRequested": {
+      "type": "object",
+      "properties": {
+        "specversion": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "type": {
+          "const": "libotix.DeletionRequested.v1"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "workspace_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "deletion_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "deletion_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "specversion",
+        "id",
+        "source",
+        "type",
+        "time",
+        "workspace_id",
+        "case_id",
+        "correlation_id",
+        "schema_version",
+        "classification",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

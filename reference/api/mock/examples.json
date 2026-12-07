@@ -1,0 +1,1105 @@
+{
+  "Problem": {
+    "type": "urn:libotix:problem:invalid-request",
+    "title": "Invalid request",
+    "status": 422,
+    "request_id": "10000000-0000-4000-8000-000000000001"
+  },
+  "SessionMembership": {
+    "workspace_id": "10000000-0000-4000-8000-000000000001",
+    "roles": []
+  },
+  "Session": {
+    "user_id": "10000000-0000-4000-8000-000000000001",
+    "memberships": [
+      {
+        "workspace_id": "10000000-0000-4000-8000-000000000001",
+        "roles": [
+          "ENGINEER"
+        ]
+      }
+    ],
+    "csrf_token": "xxxxxxx"
+  },
+  "Workspace": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "name": "xxxxxxx"
+  },
+  "Membership": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "user_id": "10000000-0000-4000-8000-000000000001",
+    "workspace_id": "10000000-0000-4000-8000-000000000001",
+    "roles": [],
+    "active": true
+  },
+  "InviteRequest": {
+    "github_subject": "xxxxxxx",
+    "roles": [
+      "ENGINEER"
+    ]
+  },
+  "MembershipUpdate": {
+    "active": true
+  },
+  "Connection": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "provider": "GITHUB",
+    "status": "PENDING"
+  },
+  "ConnectionStart": {
+    "connection_id": "10000000-0000-4000-8000-000000000001",
+    "redirect_url": "https://example.invalid/libotix"
+  },
+  "Repository": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "name": "xxxxxxx",
+    "connection_id": "10000000-0000-4000-8000-000000000001",
+    "owner_label": null,
+    "owner_evidence_id": null
+  },
+  "Grant": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "membership_id": "10000000-0000-4000-8000-000000000001",
+    "active": true
+  },
+  "GrantRequest": {
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "membership_id": "10000000-0000-4000-8000-000000000001"
+  },
+  "GrantUpdate": {
+    "active": true
+  },
+  "Failure": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": null,
+    "commit_sha": null,
+    "job_id": "xxxxxxx",
+    "run_attempt": null,
+    "observed_at": "2026-12-06T10:00:00Z",
+    "evidence_ids": [],
+    "missing_inputs": [],
+    "priority": null
+  },
+  "PriorityRequest": {
+    "priority": "LOW"
+  },
+  "ImportRequest": {
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "job_id": "xxxxxxx",
+    "run_attempt": 1,
+    "commit_sha": "xxxxxxx",
+    "observed_at": "2026-12-06T10:00:00Z"
+  },
+  "Receipt": {
+    "receipt_id": "10000000-0000-4000-8000-000000000001",
+    "status": "ACCEPTED"
+  },
+  "CaseCreate": {
+    "failure_ids": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002"
+    ]
+  },
+  "Case": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "workspace_id": "10000000-0000-4000-8000-000000000001",
+    "failure_ids": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "status": "QUEUED",
+    "terminal_reason": null,
+    "coverage": null,
+    "last_event_sequence": 0,
+    "created_at": "2026-12-06T10:00:00Z",
+    "updated_at": "2026-12-06T10:00:00Z"
+  },
+  "CaseStatus": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "status": "RUNNING",
+    "terminal_reason": null,
+    "coverage": null,
+    "last_event_sequence": 0
+  },
+  "Operation": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "case_id": null,
+    "status": "PENDING",
+    "kind": "xxxxxxx",
+    "reason": null
+  },
+  "CancelRequest": {},
+  "Evidence": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": null,
+    "artifact_id": null,
+    "digest": null,
+    "classification": "PUBLIC",
+    "origin": "xxxxxxx",
+    "captured_at": "2026-12-06T10:00:00Z",
+    "availability": "AVAILABLE",
+    "description": "xxxxxxx"
+  },
+  "ChangeDelta": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "passing_revision_id": null,
+    "failing_revision_id": "10000000-0000-4000-8000-000000000001",
+    "evidence_ids": [],
+    "comparable": true,
+    "limitations": []
+  },
+  "CandidateGroup": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "failure_ids": [],
+    "basis_evidence_ids": [],
+    "description": "xxxxxxx"
+  },
+  "Hypothesis": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "version": 1,
+    "factor_id": "10000000-0000-4000-8000-000000000001",
+    "target_symptom_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "evidence_ids": [],
+    "prediction": "xxxxxxx",
+    "status": "PROPOSED",
+    "supersedes_id": null
+  },
+  "ExperimentArm": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "role": "BASELINE",
+    "applicability": "REQUIRED",
+    "expected_outcome": "xxxxxxx",
+    "repeat_count": 5,
+    "target_symptom_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "fixed_conditions": [],
+    "changed_factor_id": null,
+    "not_applicable_reason": null,
+    "registered_predicates": [
+      {
+        "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+        "check_id": "10000000-0000-4000-8000-000000000001",
+        "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "TARGET_SYMPTOM",
+        "expected_outcome": "PRESENT"
+      }
+    ]
+  },
+  "Experiment": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": "10000000-0000-4000-8000-000000000001",
+    "hypothesis_id": null,
+    "candidate_id": null,
+    "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_id": "10000000-0000-4000-8000-000000000001",
+    "registered_at": null,
+    "status": "DRAFT",
+    "arms": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "role": "BASELINE",
+        "applicability": "REQUIRED",
+        "expected_outcome": "xxxxxxx",
+        "repeat_count": 5,
+        "target_symptom_ids": [
+          "10000000-0000-4000-8000-000000000001"
+        ],
+        "fixed_conditions": [],
+        "changed_factor_id": null,
+        "not_applicable_reason": null,
+        "registered_predicates": [
+          {
+            "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+            "check_id": "10000000-0000-4000-8000-000000000001",
+            "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "TARGET_SYMPTOM",
+            "expected_outcome": "PRESENT"
+          }
+        ]
+      }
+    ]
+  },
+  "ExecutionAttempt": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "experiment_id": "10000000-0000-4000-8000-000000000001",
+    "arm_id": "10000000-0000-4000-8000-000000000001",
+    "repeat_ordinal": 1,
+    "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "validity": "INCOMPLETE",
+    "symptom_outcome": "UNKNOWN",
+    "exit_code": null,
+    "evidence_ids": [],
+    "reason": "Synthetic DTO; no execution",
+    "duration_ms": 0,
+    "operation_id": "10000000-0000-4000-8000-000000000001",
+    "observed_context_digest": null,
+    "started_at": null,
+    "finished_at": null,
+    "target_symptom_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "residual_symptom_ids": [],
+    "target_observations": []
+  },
+  "Finding": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "factor_id": null,
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": null,
+    "target_symptom_id": null,
+    "status": "UNRESOLVED",
+    "freshness": "UNKNOWN",
+    "policy_id": "10000000-0000-4000-8000-000000000001",
+    "rule_id": "CP-01",
+    "evidence_ids": [],
+    "reason": "Synthetic example; no causal experiment executed",
+    "as_of": "2026-12-06T10:00:00Z",
+    "failure_id": "10000000-0000-4000-8000-000000000001"
+  },
+  "SharedFinding": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "factor_id": "10000000-0000-4000-8000-000000000001",
+    "finding_ids": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "repository_ids": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "freshness": "UNKNOWN"
+  },
+  "RecoveryTarget": {
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": "10000000-0000-4000-8000-000000000001",
+    "context_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target_symptom_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ],
+    "patch_artifact_id": "10000000-0000-4000-8000-000000000001",
+    "patch_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "required_checks": [
+      {
+        "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+        "check_id": "10000000-0000-4000-8000-000000000001",
+        "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "TARGET_BEHAVIOR",
+        "baseline_expected": "FAIL",
+        "candidate_expected": "PASS",
+        "repeat_count": 5
+      },
+      {
+        "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+        "check_id": "10000000-0000-4000-8000-000000000001",
+        "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "REGRESSION",
+        "baseline_expected": "PASS",
+        "candidate_expected": "PASS",
+        "repeat_count": 5
+      }
+    ]
+  },
+  "RecoveryVerification": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "candidate_id": "10000000-0000-4000-8000-000000000001",
+    "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target_manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_id": "10000000-0000-4000-8000-000000000001",
+    "rule_id": "xxxxxxx",
+    "status": "UNVERIFIED",
+    "freshness": "UNKNOWN",
+    "evidence_ids": [],
+    "reason": "xxxxxxx",
+    "as_of": "2026-12-06T10:00:00Z",
+    "checks": []
+  },
+  "RecoveryCandidate": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "version": 1,
+    "patch_artifact_id": "10000000-0000-4000-8000-000000000001",
+    "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target_manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "targets": [
+      {
+        "repository_id": "10000000-0000-4000-8000-000000000001",
+        "revision_id": "10000000-0000-4000-8000-000000000001",
+        "context_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "target_symptom_ids": [
+          "10000000-0000-4000-8000-000000000001"
+        ],
+        "patch_artifact_id": "10000000-0000-4000-8000-000000000001",
+        "patch_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "required_checks": [
+          {
+            "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+            "check_id": "10000000-0000-4000-8000-000000000001",
+            "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "TARGET_BEHAVIOR",
+            "baseline_expected": "FAIL",
+            "candidate_expected": "PASS",
+            "repeat_count": 5
+          },
+          {
+            "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+            "check_id": "10000000-0000-4000-8000-000000000001",
+            "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "kind": "REGRESSION",
+            "baseline_expected": "PASS",
+            "candidate_expected": "PASS",
+            "repeat_count": 5
+          }
+        ]
+      }
+    ],
+    "verification": null
+  },
+  "ReviewRequest": {
+    "decision": "APPROVED",
+    "verification_id": "10000000-0000-4000-8000-000000000001",
+    "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target_manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "Review": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "candidate_id": "10000000-0000-4000-8000-000000000001",
+    "verification_id": "10000000-0000-4000-8000-000000000001",
+    "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target_manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "decision": "APPROVED",
+    "reviewed_at": "2026-12-06T10:00:00Z",
+    "as_of": "2026-12-06T10:00:00Z"
+  },
+  "ReportEntry": {
+    "failure_id": "10000000-0000-4000-8000-000000000001",
+    "finding_ids": [],
+    "unresolved_symptom_ids": [],
+    "limitations": [],
+    "next_action": "xxxxxxx"
+  },
+  "CaseReport": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "case_id": "10000000-0000-4000-8000-000000000001",
+    "version": 1,
+    "published_at": "2026-12-06T10:00:00Z",
+    "entries": [
+      {
+        "failure_id": "10000000-0000-4000-8000-000000000001",
+        "finding_ids": [],
+        "unresolved_symptom_ids": [],
+        "limitations": [],
+        "next_action": "xxxxxxx"
+      },
+      {
+        "failure_id": "10000000-0000-4000-8000-000000000002",
+        "finding_ids": [],
+        "unresolved_symptom_ids": [],
+        "limitations": [],
+        "next_action": "xxxxxxx"
+      }
+    ],
+    "shared_findings": [],
+    "candidate_ids": [],
+    "freshness": "CURRENT"
+  },
+  "Usage": {
+    "elapsed_ms": 0,
+    "test_invocations": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cash_cost_inr": null,
+    "accounting_status": "KNOWN",
+    "active_reservations": 0
+  },
+  "Budget": {
+    "version": 0,
+    "admission_open": true,
+    "max_test_invocations": 0,
+    "remaining_test_invocations": 0,
+    "max_duration_seconds": 0,
+    "remaining_aggregate_tokens": null,
+    "cash_cap_inr": 0,
+    "profile": "xxxxxxx",
+    "reserved_aggregate_tokens": 34000,
+    "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "deadline_at": "2026-12-07T10:00:00Z",
+    "max_hypothesis_revisions": 2,
+    "max_experiment_plans": 4
+  },
+  "BudgetRequest": {
+    "approved_policy_ref": "10000000-0000-4000-8000-000000000001",
+    "expected_version": 0
+  },
+  "ExportRequest": {
+    "report_id": "10000000-0000-4000-8000-000000000001",
+    "candidate_id": null,
+    "verification_id": null,
+    "mode": "HISTORICAL"
+  },
+  "ExportRecord": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "report_id": "10000000-0000-4000-8000-000000000001",
+    "candidate_id": null,
+    "artifact_id": null,
+    "status": "PENDING",
+    "expires_at": null,
+    "mode": "CURRENT_VERIFIED"
+  },
+  "DeletionCreate": {
+    "resource_type": "CASE",
+    "resource_id": "10000000-0000-4000-8000-000000000001",
+    "reason": "xxxxxxx"
+  },
+  "DeletionRequest": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "status": "REQUESTED",
+    "reason": null
+  },
+  "AuditEvent": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "action": "xxxxxxx",
+    "occurred_at": "2026-12-06T10:00:00Z",
+    "request_id": "10000000-0000-4000-8000-000000000001",
+    "outcome": "xxxxxxx"
+  },
+  "Health": {
+    "status": "OK",
+    "queue_pending": 0,
+    "execution_active": 0,
+    "reason_codes": []
+  },
+  "EvaluationExample": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "version": 0,
+    "fixture_ref": "10000000-0000-4000-8000-000000000001",
+    "rubric_ref": "10000000-0000-4000-8000-000000000001",
+    "status": "DRAFT"
+  },
+  "EvaluationCreate": {
+    "fixture_ref": "10000000-0000-4000-8000-000000000001",
+    "rubric_ref": "10000000-0000-4000-8000-000000000001"
+  },
+  "EvaluationRun": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "example_id": "10000000-0000-4000-8000-000000000001",
+    "example_version": 0,
+    "status": "PENDING",
+    "result_artifact_id": null
+  },
+  "EvaluationRunRequest": {
+    "example_id": "10000000-0000-4000-8000-000000000001",
+    "example_version": 0,
+    "baseline": "THREE_ROLE"
+  },
+  "ProgressEvent": {
+    "case_id": "10000000-0000-4000-8000-000000000001",
+    "sequence": 0,
+    "occurred_at": "2026-12-06T10:00:00Z",
+    "kind": "CASE_PROGRESS",
+    "status": "DRAFT",
+    "operation_id": null,
+    "message_code": "xxxxxxx"
+  },
+  "TargetSymptom": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "failure_id": "10000000-0000-4000-8000-000000000001",
+    "symptom_signature": "xxxxxxx",
+    "behavior_description": "xxxxxxx",
+    "test_identity": null,
+    "observed_evidence_ids": []
+  },
+  "Factor": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "version": 1,
+    "kind": "DEPENDENCY_CHANGE",
+    "canonical_definition": "xxxxxxx",
+    "equivalence_conditions": [],
+    "evidence_ids": []
+  },
+  "EvidenceLink": {
+    "owner_kind": "HYPOTHESIS",
+    "owner_id": "10000000-0000-4000-8000-000000000001",
+    "evidence_id": "10000000-0000-4000-8000-000000000001",
+    "link_purpose": "xxxxxxx"
+  },
+  "DecisionPolicyView": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "version": 0,
+    "policy_kind": "xxxxxxx",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "approval_status": "PROPOSED",
+    "effective_at": null,
+    "rules_summary": "xxxxxxx"
+  },
+  "TargetCheckResult": {
+    "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": "10000000-0000-4000-8000-000000000001",
+    "check_id": "10000000-0000-4000-8000-000000000001",
+    "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "TARGET_BEHAVIOR",
+    "outcome": "PASS",
+    "validity": "VALID",
+    "attempt_id": "10000000-0000-4000-8000-000000000001",
+    "evidence_ids": []
+  },
+  "WorkspacePage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "xxxxxxx"
+      }
+    ],
+    "next_cursor": null
+  },
+  "MembershipPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "user_id": "10000000-0000-4000-8000-000000000001",
+        "workspace_id": "10000000-0000-4000-8000-000000000001",
+        "roles": [],
+        "active": true
+      }
+    ],
+    "next_cursor": null
+  },
+  "ConnectionPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "provider": "GITHUB",
+        "status": "PENDING"
+      }
+    ],
+    "next_cursor": null
+  },
+  "RepositoryPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "fixture/repo-a",
+        "connection_id": "10000000-0000-4000-8000-000000000001",
+        "owner_label": null,
+        "owner_evidence_id": null
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "name": "fixture/repo-b",
+        "connection_id": "10000000-0000-4000-8000-000000000001",
+        "owner_label": null,
+        "owner_evidence_id": null
+      }
+    ],
+    "next_cursor": null
+  },
+  "GrantPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "repository_id": "10000000-0000-4000-8000-000000000001",
+        "membership_id": "10000000-0000-4000-8000-000000000001",
+        "active": true
+      }
+    ],
+    "next_cursor": null
+  },
+  "FailurePage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "repository_id": "10000000-0000-4000-8000-000000000001",
+        "revision_id": null,
+        "commit_sha": null,
+        "job_id": "xxxxxxx",
+        "run_attempt": null,
+        "observed_at": "2026-12-06T10:00:00Z",
+        "evidence_ids": [],
+        "missing_inputs": [],
+        "priority": null
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "repository_id": "10000000-0000-4000-8000-000000000002",
+        "revision_id": null,
+        "commit_sha": null,
+        "job_id": "xxxxxxx",
+        "run_attempt": null,
+        "observed_at": "2026-12-06T10:00:00Z",
+        "evidence_ids": [],
+        "missing_inputs": [],
+        "priority": null
+      }
+    ],
+    "next_cursor": null
+  },
+  "CasePage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "workspace_id": "10000000-0000-4000-8000-000000000001",
+        "failure_ids": [
+          "10000000-0000-4000-8000-000000000001",
+          "10000000-0000-4000-8000-000000000002"
+        ],
+        "status": "QUEUED",
+        "terminal_reason": null,
+        "coverage": null,
+        "last_event_sequence": 0,
+        "created_at": "2026-12-06T10:00:00Z",
+        "updated_at": "2026-12-06T10:00:00Z"
+      }
+    ],
+    "next_cursor": null
+  },
+  "EvidencePage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "repository_id": "10000000-0000-4000-8000-000000000001",
+        "revision_id": null,
+        "artifact_id": null,
+        "digest": null,
+        "classification": "PUBLIC",
+        "origin": "xxxxxxx",
+        "captured_at": "2026-12-06T10:00:00Z",
+        "availability": "AVAILABLE",
+        "description": "xxxxxxx"
+      }
+    ],
+    "next_cursor": null
+  },
+  "ChangeDeltaPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "repository_id": "10000000-0000-4000-8000-000000000001",
+        "passing_revision_id": null,
+        "failing_revision_id": "10000000-0000-4000-8000-000000000001",
+        "evidence_ids": [],
+        "comparable": true,
+        "limitations": []
+      }
+    ],
+    "next_cursor": null
+  },
+  "CandidateGroupPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "failure_ids": [],
+        "basis_evidence_ids": [],
+        "description": "xxxxxxx"
+      }
+    ],
+    "next_cursor": null
+  },
+  "HypothesisPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "factor_id": "10000000-0000-4000-8000-000000000001",
+        "target_symptom_ids": [
+          "10000000-0000-4000-8000-000000000001"
+        ],
+        "evidence_ids": [],
+        "prediction": "xxxxxxx",
+        "status": "PROPOSED",
+        "supersedes_id": null
+      }
+    ],
+    "next_cursor": null
+  },
+  "ExperimentPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "repository_id": "10000000-0000-4000-8000-000000000001",
+        "revision_id": "10000000-0000-4000-8000-000000000001",
+        "hypothesis_id": null,
+        "candidate_id": null,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_id": "10000000-0000-4000-8000-000000000001",
+        "registered_at": null,
+        "status": "DRAFT",
+        "arms": [
+          {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "role": "BASELINE",
+            "applicability": "REQUIRED",
+            "expected_outcome": "xxxxxxx",
+            "repeat_count": 5,
+            "target_symptom_ids": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "fixed_conditions": [],
+            "changed_factor_id": null,
+            "not_applicable_reason": null,
+            "registered_predicates": [
+              {
+                "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+                "check_id": "10000000-0000-4000-8000-000000000001",
+                "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "kind": "TARGET_SYMPTOM",
+                "expected_outcome": "PRESENT"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "next_cursor": null
+  },
+  "ExecutionAttemptPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "experiment_id": "10000000-0000-4000-8000-000000000001",
+        "arm_id": "10000000-0000-4000-8000-000000000001",
+        "repeat_ordinal": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "validity": "INCOMPLETE",
+        "symptom_outcome": "UNKNOWN",
+        "exit_code": null,
+        "evidence_ids": [],
+        "reason": "Synthetic DTO; no execution",
+        "duration_ms": 0,
+        "operation_id": "10000000-0000-4000-8000-000000000001",
+        "observed_context_digest": null,
+        "started_at": null,
+        "finished_at": null,
+        "target_symptom_ids": [
+          "10000000-0000-4000-8000-000000000001"
+        ],
+        "residual_symptom_ids": [],
+        "target_observations": []
+      }
+    ],
+    "next_cursor": null
+  },
+  "FindingPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "factor_id": null,
+        "repository_id": "10000000-0000-4000-8000-000000000001",
+        "revision_id": null,
+        "target_symptom_id": null,
+        "status": "UNRESOLVED",
+        "freshness": "UNKNOWN",
+        "policy_id": "10000000-0000-4000-8000-000000000001",
+        "rule_id": "CP-01",
+        "evidence_ids": [],
+        "reason": "Synthetic example; no causal experiment executed",
+        "as_of": "2026-12-06T10:00:00Z",
+        "failure_id": "10000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "next_cursor": null
+  },
+  "SharedFindingPage": {
+    "items": [],
+    "next_cursor": null
+  },
+  "RecoveryCandidatePage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "patch_artifact_id": "10000000-0000-4000-8000-000000000001",
+        "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "target_manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "targets": [
+          {
+            "repository_id": "10000000-0000-4000-8000-000000000001",
+            "revision_id": "10000000-0000-4000-8000-000000000001",
+            "context_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "target_symptom_ids": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "patch_artifact_id": "10000000-0000-4000-8000-000000000001",
+            "patch_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "required_checks": [
+              {
+                "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+                "check_id": "10000000-0000-4000-8000-000000000001",
+                "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "kind": "TARGET_BEHAVIOR",
+                "baseline_expected": "FAIL",
+                "candidate_expected": "PASS",
+                "repeat_count": 5
+              },
+              {
+                "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+                "check_id": "10000000-0000-4000-8000-000000000001",
+                "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "kind": "REGRESSION",
+                "baseline_expected": "PASS",
+                "candidate_expected": "PASS",
+                "repeat_count": 5
+              }
+            ]
+          }
+        ],
+        "verification": null
+      }
+    ],
+    "next_cursor": null
+  },
+  "TargetSymptomPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "failure_id": "10000000-0000-4000-8000-000000000001",
+        "symptom_signature": "xxxxxxx",
+        "behavior_description": "xxxxxxx",
+        "test_identity": null,
+        "observed_evidence_ids": []
+      }
+    ],
+    "next_cursor": null
+  },
+  "FactorPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "kind": "DEPENDENCY_CHANGE",
+        "canonical_definition": "xxxxxxx",
+        "equivalence_conditions": [],
+        "evidence_ids": []
+      }
+    ],
+    "next_cursor": null
+  },
+  "EvidenceLinkPage": {
+    "items": [
+      {
+        "owner_kind": "HYPOTHESIS",
+        "owner_id": "10000000-0000-4000-8000-000000000001",
+        "evidence_id": "10000000-0000-4000-8000-000000000001",
+        "link_purpose": "xxxxxxx"
+      }
+    ],
+    "next_cursor": null
+  },
+  "ReviewPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "candidate_id": "10000000-0000-4000-8000-000000000001",
+        "verification_id": "10000000-0000-4000-8000-000000000001",
+        "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "target_manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "decision": "APPROVED",
+        "reviewed_at": "2026-12-06T10:00:00Z",
+        "as_of": "2026-12-06T10:00:00Z"
+      }
+    ],
+    "next_cursor": null
+  },
+  "AuditEventPage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "action": "xxxxxxx",
+        "occurred_at": "2026-12-06T10:00:00Z",
+        "request_id": "10000000-0000-4000-8000-000000000001",
+        "outcome": "xxxxxxx"
+      }
+    ],
+    "next_cursor": null
+  },
+  "EvaluationExamplePage": {
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "version": 0,
+        "fixture_ref": "10000000-0000-4000-8000-000000000001",
+        "rubric_ref": "10000000-0000-4000-8000-000000000001",
+        "status": "DRAFT"
+      }
+    ],
+    "next_cursor": null
+  },
+  "StagedInput": {
+    "artifact_id": "10000000-0000-4000-8000-000000000001",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "size_bytes": 0,
+    "kind": "SOURCE"
+  },
+  "ExecutionManifest": {
+    "experiment_id": "10000000-0000-4000-8000-000000000001",
+    "arm_id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "revision_id": "10000000-0000-4000-8000-000000000001",
+    "context_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_id": "10000000-0000-4000-8000-000000000001",
+    "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "inputs": [
+      {
+        "artifact_id": "10000000-0000-4000-8000-000000000001",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size_bytes": 0,
+        "kind": "SOURCE"
+      }
+    ],
+    "approved_runner_id": "10000000-0000-4000-8000-000000000001",
+    "test_selector": "xxxxxxx",
+    "arm_role": "BASELINE",
+    "factor_id": null,
+    "intervention_digest": null,
+    "prediction": "xxxxxxx",
+    "control_expected_outcome": null,
+    "registered_at": "2026-12-06T10:00:00Z",
+    "timeout_seconds": 1,
+    "cpu_millicores": 1,
+    "memory_bytes": 1,
+    "scratch_bytes": 1,
+    "registered_predicates": [
+      {
+        "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+        "check_id": "10000000-0000-4000-8000-000000000001",
+        "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "TARGET_SYMPTOM",
+        "expected_outcome": "PRESENT"
+      }
+    ],
+    "workspace_id": "10000000-0000-4000-8000-000000000001",
+    "case_id": "10000000-0000-4000-8000-000000000001"
+  },
+  "LaunchRequest": {
+    "operation_id": "10000000-0000-4000-8000-000000000001",
+    "case_id": "10000000-0000-4000-8000-000000000001",
+    "attempt_id": "10000000-0000-4000-8000-000000000001",
+    "repeat_ordinal": 1,
+    "lease_generation": 0,
+    "capability": "xxxxxxx",
+    "expires_at": "2026-12-06T10:00:00Z",
+    "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "manifest": {
+      "experiment_id": "10000000-0000-4000-8000-000000000001",
+      "arm_id": "10000000-0000-4000-8000-000000000001",
+      "repository_id": "10000000-0000-4000-8000-000000000001",
+      "revision_id": "10000000-0000-4000-8000-000000000001",
+      "context_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_id": "10000000-0000-4000-8000-000000000001",
+      "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "inputs": [
+        {
+          "artifact_id": "10000000-0000-4000-8000-000000000001",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "size_bytes": 0,
+          "kind": "SOURCE"
+        }
+      ],
+      "approved_runner_id": "10000000-0000-4000-8000-000000000001",
+      "test_selector": "xxxxxxx",
+      "arm_role": "BASELINE",
+      "factor_id": null,
+      "intervention_digest": null,
+      "prediction": "xxxxxxx",
+      "control_expected_outcome": null,
+      "registered_at": "2026-12-06T10:00:00Z",
+      "timeout_seconds": 1,
+      "cpu_millicores": 1,
+      "memory_bytes": 1,
+      "scratch_bytes": 1,
+      "registered_predicates": [
+        {
+          "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+          "check_id": "10000000-0000-4000-8000-000000000001",
+          "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "kind": "TARGET_SYMPTOM",
+          "expected_outcome": "PRESENT"
+        }
+      ],
+      "workspace_id": "10000000-0000-4000-8000-000000000001",
+      "case_id": "10000000-0000-4000-8000-000000000001"
+    },
+    "manifest_key_id": "synthetic-key",
+    "manifest_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "ExecutionOutput": {
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "size_bytes": 0,
+    "kind": "STDOUT"
+  },
+  "SupervisorReceipt": {
+    "attempt_id": "10000000-0000-4000-8000-000000000001",
+    "operation_id": "10000000-0000-4000-8000-000000000001",
+    "lease_generation": 0,
+    "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "STAGING",
+    "started_at": null,
+    "finished_at": null,
+    "exit_code": null,
+    "reason": null,
+    "outputs": [],
+    "runtime_digest": null,
+    "observed_context_digest": null,
+    "termination": "NOT_STARTED",
+    "receipt_key_id": "synthetic-key",
+    "receipt_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "CancelAttempt": {
+    "lease_generation": 0,
+    "reason": "xxxxxxx"
+  },
+  "InputReceipt": {
+    "attempt_id": "10000000-0000-4000-8000-000000000001",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "size_bytes": 0
+  },
+  "RegisteredPredicate": {
+    "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+    "check_id": "10000000-0000-4000-8000-000000000001",
+    "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "TARGET_SYMPTOM",
+    "expected_outcome": "PRESENT"
+  },
+  "TargetObservation": {
+    "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+    "check_id": "10000000-0000-4000-8000-000000000001",
+    "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "outcome": "PRESENT",
+    "validity": "VALID",
+    "evidence_ids": [
+      "10000000-0000-4000-8000-000000000001"
+    ]
+  },
+  "RecoveryCheckPlan": {
+    "target_symptom_id": "10000000-0000-4000-8000-000000000001",
+    "check_id": "10000000-0000-4000-8000-000000000001",
+    "check_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "TARGET_BEHAVIOR",
+    "baseline_expected": "FAIL",
+    "candidate_expected": "PASS",
+    "repeat_count": 5
+  },
+  "CapabilityClaims": {
+    "iss": "CT-03",
+    "aud": "CT-06",
+    "workspace_id": "10000000-0000-4000-8000-000000000001",
+    "case_id": "10000000-0000-4000-8000-000000000001",
+    "repository_id": "10000000-0000-4000-8000-000000000001",
+    "operation_id": "10000000-0000-4000-8000-000000000001",
+    "attempt_id": "10000000-0000-4000-8000-000000000001",
+    "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "lease_generation": 0,
+    "method": "PUT",
+    "path": "/internal/v1/attempts/10000000-0000-4000-8000-000000000001",
+    "input_or_output_digest": null,
+    "max_bytes": 1024,
+    "exp": 1796551200,
+    "nonce": "10000000-0000-4000-8000-000000000001"
+  }
+}

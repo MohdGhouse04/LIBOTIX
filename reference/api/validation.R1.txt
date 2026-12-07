@@ -1,0 +1,9 @@
+PASS openapi.yaml: 64 operations, refs, DTO/example checks
+PASS supervisor.openapi.yaml: 5 operations, refs, DTO/example checks
+PASS 45 FR/AT mappings; all HTTP operations mapped to auth matrix and source driver
+PASS 9 event schemas and AsyncAPI parity
+PASS ai-gateway.json: 15 schema definitions and local refs
+PASS domain-contracts.json: 90 schema definitions and local refs
+PASS negative schema examples: forged verdict and client-owned case status rejected
+PASS 1200 schema/example validation instances; 69 unique HTTP operations
+PASS 11 gateway schema examples; total example validations: 1215

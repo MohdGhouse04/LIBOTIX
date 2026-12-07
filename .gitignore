@@ -1,0 +1,219 @@
+# LIBOTIX — repository ignore policy (R1)
+# Keep source, contracts, tests, documentation, lockfiles and shared tooling tracked.
+# Ignore rules are not access controls. Private evaluator data and real repository
+# evidence must stay outside the repository and outside solver/model access.
+
+# -----------------------------------------------------------------------------
+# 1. Credentials and local configuration
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+secrets/
+credentials/
+credentials.json
+service-account*.json
+*.secret.json
+*.secrets.json
+.netrc
+.pypirc
+# Shared .npmrc/config files may be tracked only with placeholders, never tokens.
+.npmrc.local
+
+# -----------------------------------------------------------------------------
+# 2. Private data and local execution artifacts — defense in depth only
+# -----------------------------------------------------------------------------
+evaluator-only/
+libotix-evaluator-private/
+private-eval/
+private-evidence/
+local-evidence/
+LIBOTIX_Evaluator_Private*.zip
+/.local/
+/.runtime/
+/.scratch/
+/.sandbox/
+/.sandboxes/
+/.artifacts/
+/.backups/
+/.secrets/
+/.credentials/
+/.data/
+/.worktrees/
+# Do not blanket-ignore eval/, fixtures/, tests/, evidence/ or artifacts/:
+# public synthetic fixtures, contracts and source modules may use those names.
+
+# -----------------------------------------------------------------------------
+# 3. Python / FastAPI / LangGraph
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.virtualenv/
+.tox/
+.nox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+.hypothesis/
+.pytype/
+.pyre/
+*.egg-info/
+.eggs/
+.pdm-build/
+.pdm-python
+__pypackages__/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+pip-log.txt
+pip-delete-this-directory.txt
+# Keep pyproject.toml, requirements*.txt, uv.lock, poetry.lock, and migrations.
+
+# -----------------------------------------------------------------------------
+# 4. React / TypeScript / Vite / Node.js
+# -----------------------------------------------------------------------------
+node_modules/
+.vite/
+.parcel-cache/
+.turbo/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.npm/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.yarn/install-state.gz
+.yarn/unplugged/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+# Keep package.json, package-lock.json, pnpm-lock.yaml, yarn.lock, tsconfig,
+# Vite config and shared CI workflows.
+
+# -----------------------------------------------------------------------------
+# 5. Runtime state, logs, databases and local backups
+# -----------------------------------------------------------------------------
+*.log
+*.log.*
+*.pid
+*.pid.lock
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.dump
+*.core
+/pgdata/
+/postgres-data/
+# SQL migrations, seed scripts and approved synthetic fixture sources stay tracked.
+
+# -----------------------------------------------------------------------------
+# 6. Docker / OpenTofu / Terraform
+# -----------------------------------------------------------------------------
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+!*.example.tfvars.json
+!*.sample.tfvars
+!*.sample.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+compose.local.yaml
+compose.local.yml
+docker-compose.local.yaml
+docker-compose.local.yml
+# Track Dockerfiles, .dockerignore, shared Compose, IaC and .terraform.lock.hcl.
+
+# -----------------------------------------------------------------------------
+# 7. Codex and other local AI tooling
+# -----------------------------------------------------------------------------
+/.codex/auth.json
+/.codex/history.jsonl
+/.codex/sessions/
+/.codex/archived_sessions/
+/.codex/log/
+/.codex/logs/
+/.codex/cache/
+/.codex/tmp/
+/.codex/config.local.toml
+/.codex/.env
+/.mcp.local.json
+/.claude/settings.local.json
+# Track AGENTS.md, shared .codex/config.toml, agent TOML and .agents/skills/.
+# Shared MCP config must use environment references rather than literal secrets.
+
+# -----------------------------------------------------------------------------
+# 8. Editor, OS and temporary files
+# -----------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.code-workspace
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+~$*
+
+# -----------------------------------------------------------------------------
+# 9. Local copies of design delivery archives (not the canonical docs)
+# -----------------------------------------------------------------------------
+/LIBOTIX_Repository_Context*.zip
+/LIBOTIX_Requested_Docs_and_API*.zip
+/LIBOTIX_Corrected_Documents*.zip
+/LIBOTIX_Additional_Implementation_Files*.zip
+/LIBOTIX_Essential_Support_Only*.zip
+/LIBOTIX_Only_Missing_From_Last*.zip
+/LIBOTIX_R1_Missing_Supporting_Files*.zip
+/last.zip
+/last(1).zip
+/last(2).zip
+# Do not ignore *.md, *.json, *.yaml, *.docx, *.xlsx, *.png, *.csv or *.zip globally.

@@ -1,0 +1,70 @@
+Operation,Method,Path,Primary drivers,FR sources
+beginLogin,GET,/auth/github/start,ASR-1,FR-SEC-003
+finishLogin,GET,/auth/github/callback,ASR-1,FR-SEC-003
+getSession,GET,/session,ASR-1,FR-SEC-003
+logout,POST,/session/logout,ASR-1,FR-SEC-003
+listWorkspaces,GET,/workspaces,ASR-1,FR-SEC-003
+listMemberships,GET,/workspaces/{workspace_id}/memberships,ASR-1,FR-SEC-003
+inviteMember,POST,/workspaces/{workspace_id}/memberships,ASR-1,FR-SEC-003
+getMembership,GET,/workspaces/{workspace_id}/memberships/{membership_id},ASR-1,FR-SEC-003
+updateMembership,PATCH,/workspaces/{workspace_id}/memberships/{membership_id},ASR-1,"FR-SEC-001, FR-SEC-003"
+startConnection,POST,/workspaces/{workspace_id}/source-connections/start,"ASR-1, ASR-3, ASR-4","FR-INT-006, FR-CTL-001"
+completeConnection,GET,/integrations/github/installation/callback,"ASR-1, ASR-4, ASR-6","FR-INT-006, FR-SEC-001"
+listConnections,GET,/workspaces/{workspace_id}/source-connections,ASR-4,FR-INT-006
+revokeConnection,POST,/workspaces/{workspace_id}/source-connections/{connection_id}/revoke,"ASR-1, ASR-3","FR-SEC-001, FR-CTL-001"
+listRepositories,GET,/workspaces/{workspace_id}/repositories,"ASR-4, ASR-6, ASR-7","FR-INT-006, FR-OUT-006"
+listGrants,GET,/workspaces/{workspace_id}/repository-grants,ASR-1,FR-SEC-001
+createGrant,POST,/workspaces/{workspace_id}/repository-grants,"ASR-1, ASR-4","FR-SEC-001, FR-INT-006"
+getGrant,GET,/workspaces/{workspace_id}/repository-grants/{grant_id},ASR-1,FR-SEC-001
+updateGrant,PATCH,/workspaces/{workspace_id}/repository-grants/{grant_id},ASR-1,FR-SEC-001
+githubWebhook,POST,/webhooks/github,ASR-4,"FR-INT-002, FR-INT-004, FR-INT-005"
+importFailure,POST,/workspaces/{workspace_id}/failures/import,ASR-4,"FR-INT-002, FR-INT-003, FR-INT-004"
+listFailures,GET,/workspaces/{workspace_id}/failures,ASR-4,"FR-INT-002, FR-INT-003, FR-INT-005, FR-INT-007"
+getFailure,GET,/workspaces/{workspace_id}/failures/{failure_id},"ASR-4, ASR-6, ASR-7","FR-INT-002, FR-INT-003, FR-INT-007, FR-OUT-006"
+setFailurePriority,PATCH,/workspaces/{workspace_id}/failures/{failure_id},"ASR-6, ASR-7",FR-OUT-007
+createCase,POST,/workspaces/{workspace_id}/cases,"ASR-1, ASR-3, ASR-4","FR-INT-001, FR-INT-007, FR-CTL-004"
+listCases,GET,/workspaces/{workspace_id}/cases,"ASR-6, ASR-7",FR-OUT-003
+getCase,GET,/workspaces/{workspace_id}/cases/{case_id},"ASR-6, ASR-7","FR-OUT-003, FR-OUT-005"
+getCaseStatus,GET,/workspaces/{workspace_id}/cases/{case_id}/status,"ASR-1, ASR-3, ASR-6, ASR-7","FR-OUT-005, FR-CTL-004"
+cancelCase,POST,/workspaces/{workspace_id}/cases/{case_id}/cancel,"ASR-1, ASR-3",FR-CTL-004
+getOperation,GET,/workspaces/{workspace_id}/operations/{operation_id},"ASR-1, ASR-3, ASR-6, ASR-7","FR-OUT-005, FR-CTL-004"
+streamCaseEvents,GET,/workspaces/{workspace_id}/cases/{case_id}/events,"ASR-1, ASR-3, ASR-6, ASR-7","FR-OUT-005, FR-SEC-001"
+listEvidence,GET,/workspaces/{workspace_id}/cases/{case_id}/evidence,"ASR-1, ASR-2, ASR-4","FR-EVD-001, FR-EVD-003, FR-INT-003, FR-SEC-002"
+listChangeDeltas,GET,/workspaces/{workspace_id}/cases/{case_id}/change-deltas,"ASR-2, ASR-4",FR-EVD-002
+listCandidateGroups,GET,/workspaces/{workspace_id}/cases/{case_id}/candidate-groups,"ASR-2, ASR-5",FR-INV-001
+listHypotheses,GET,/workspaces/{workspace_id}/cases/{case_id}/hypotheses,"ASR-2, ASR-5","FR-INV-002, FR-INV-003, FR-INV-004, FR-INV-005"
+listExperiments,GET,/workspaces/{workspace_id}/cases/{case_id}/experiments,"ASR-2, ASR-3","FR-EXP-001, FR-EXP-002, FR-EXP-003, FR-EXP-004, FR-EXP-005"
+listAttempts,GET,/workspaces/{workspace_id}/cases/{case_id}/execution-attempts,"ASR-2, ASR-3","FR-EXP-001, FR-EXP-006"
+listFindings,GET,/workspaces/{workspace_id}/cases/{case_id}/findings,"ASR-1, ASR-2, ASR-3","FR-VER-001, FR-VER-003, FR-VER-004, FR-VER-005, FR-CTL-002"
+listSharedFindings,GET,/workspaces/{workspace_id}/cases/{case_id}/shared-findings,ASR-2,FR-VER-002
+listCandidates,GET,/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates,"ASR-2, ASR-6","FR-REC-001, FR-REC-002, FR-REC-003, FR-REC-004"
+listTargetSymptoms,GET,/workspaces/{workspace_id}/cases/{case_id}/target-symptoms,"ASR-2, ASR-3, ASR-4","FR-INT-002, FR-VER-004, FR-EXP-001"
+listFactors,GET,/workspaces/{workspace_id}/cases/{case_id}/factors,"ASR-2, ASR-5","FR-INV-002, FR-VER-001, FR-VER-002, FR-VER-003"
+listEvidenceLinks,GET,/workspaces/{workspace_id}/cases/{case_id}/evidence-links,"ASR-2, ASR-4, ASR-5","FR-EVD-003, FR-INV-004"
+getDecisionPolicy,GET,/workspaces/{workspace_id}/cases/{case_id}/decision-policies/{policy_id},"ASR-2, ASR-4, ASR-6","FR-VER-001, FR-REC-004, FR-EVD-003"
+getEvidence,GET,/workspaces/{workspace_id}/cases/{case_id}/evidence/{evidence_id},"ASR-1, ASR-2, ASR-4","FR-EVD-003, FR-SEC-001"
+downloadArtifact,GET,/workspaces/{workspace_id}/cases/{case_id}/artifacts/{artifact_id}/content,"ASR-1, ASR-2, ASR-4","FR-EVD-003, FR-SEC-001"
+getCandidate,GET,/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates/{candidate_id},"ASR-1, ASR-2, ASR-3, ASR-6","FR-REC-001, FR-REC-004, FR-CTL-002"
+listReviews,GET,/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates/{candidate_id}/reviews,"ASR-1, ASR-3",FR-CTL-003
+recordReview,POST,/workspaces/{workspace_id}/cases/{case_id}/recovery-candidates/{candidate_id}/reviews,"ASR-1, ASR-3, ASR-4, ASR-6","FR-CTL-002, FR-CTL-003, FR-CTL-001"
+getReport,GET,/workspaces/{workspace_id}/cases/{case_id}/report,"ASR-2, ASR-6, ASR-7","FR-OUT-001, FR-OUT-003, FR-VER-004, FR-VER-005"
+getUsage,GET,/workspaces/{workspace_id}/cases/{case_id}/usage,"ASR-5, ASR-6, ASR-7",FR-OUT-002
+getBudget,GET,/workspaces/{workspace_id}/cases/{case_id}/budget,"ASR-1, ASR-3, ASR-5, ASR-6, ASR-7","FR-CTL-004, FR-OUT-002"
+updateBudget,PATCH,/workspaces/{workspace_id}/cases/{case_id}/budget,"ASR-1, ASR-3, ASR-5",FR-CTL-004
+findHistoricalEvidence,GET,/workspaces/{workspace_id}/cases/{case_id}/historical-findings,"ASR-2, ASR-5",FR-INV-006
+createExport,POST,/workspaces/{workspace_id}/cases/{case_id}/exports,"ASR-1, ASR-3, ASR-4, ASR-6, ASR-7","FR-OUT-004, FR-CTL-002, FR-CTL-001"
+getExport,GET,/workspaces/{workspace_id}/cases/{case_id}/exports/{export_id},"ASR-6, ASR-7",FR-OUT-004
+downloadExport,GET,/workspaces/{workspace_id}/cases/{case_id}/exports/{export_id}/content,"ASR-1, ASR-3, ASR-4, ASR-6, ASR-7","FR-OUT-004, FR-SEC-001, FR-CTL-002"
+listAudit,GET,/workspaces/{workspace_id}/audit-events,ASR-1,"FR-SEC-001, FR-SEC-003"
+requestDeletion,POST,/workspaces/{workspace_id}/deletion-requests,"ASR-1, ASR-9",FR-SEC-001
+getDeletion,GET,/workspaces/{workspace_id}/deletion-requests/{deletion_id},"ASR-1, ASR-9",FR-SEC-001
+getOperationalHealth,GET,/workspaces/{workspace_id}/operations-health,ASR-8,
+listEvaluationExamples,GET,/workspaces/{workspace_id}/evaluation-examples,ASR-5,
+createEvaluationExample,POST,/workspaces/{workspace_id}/evaluation-examples,ASR-5,
+startEvaluation,POST,/workspaces/{workspace_id}/evaluation-runs,ASR-5,
+getEvaluationRun,GET,/workspaces/{workspace_id}/evaluation-runs/{evaluation_run_id},ASR-5,
+stageAttemptInput,PUT,/attempts/{attempt_id}/inputs/{digest},"ASR-1, ASR-2, ASR-3, ASR-5","FR-EXP-003, FR-EXP-006, FR-CTL-001, FR-CTL-004"
+launchAttempt,PUT,/attempts/{attempt_id},"ASR-1, ASR-2, ASR-3, ASR-5","FR-EXP-003, FR-EXP-006, FR-CTL-001, FR-CTL-004"
+getAttemptReceipt,GET,/attempts/{attempt_id},"ASR-1, ASR-2, ASR-3, ASR-5","FR-EXP-003, FR-EXP-006, FR-CTL-001, FR-CTL-004"
+cancelAttempt,POST,/attempts/{attempt_id}/cancel,"ASR-1, ASR-2, ASR-3, ASR-5","FR-EXP-003, FR-EXP-006, FR-CTL-001, FR-CTL-004"
+downloadAttemptOutput,GET,/attempts/{attempt_id}/outputs/{digest},"ASR-1, ASR-2, ASR-3, ASR-5","FR-EXP-003, FR-EXP-006, FR-CTL-001, FR-CTL-004"
