@@ -12,7 +12,8 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config as AlembicConfig
-from sqlalchemy import select, text
+from disposable_db import DisposableDatabaseManager
+from sqlalchemy import select
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -43,7 +44,13 @@ from libotix_api.services.queue import (
     VersionConflictError,
 )
 
-DEFAULT_TEST_DB = "postgresql+psycopg://127.0.0.1:5432/libotix_test"
+
+def _alembic_config(db_url: str) -> AlembicConfig:
+    api_dir = Path(__file__).resolve().parents[1]
+    cfg = AlembicConfig(str(api_dir / "alembic.ini"))
+    cfg.set_main_option("script_location", str(api_dir / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", db_url)
+    return cfg
 
 
 class _FakeBody:
@@ -68,32 +75,6 @@ class _FakeS3Client:
 
     def get_object(self, *, Bucket: str, Key: str) -> dict[str, object]:
         return {"Body": _FakeBody(self.objects[(Bucket, Key)])}
-
-
-def _require_postgres_db() -> str:
-    db_url = os.environ.get("LIBOTIX_TEST_DATABASE_URL", DEFAULT_TEST_DB)
-    mgr = DatabaseManager(db_url)
-    if not mgr.health_check():
-        mgr.dispose()
-        pytest.skip("PostgreSQL 16 test database unreachable at LIBOTIX_TEST_DATABASE_URL")
-    mgr.dispose()
-    return db_url
-
-
-def _alembic_config(db_url: str) -> AlembicConfig:
-    api_dir = Path(__file__).resolve().parents[1]
-    cfg = AlembicConfig(str(api_dir / "alembic.ini"))
-    cfg.set_main_option("script_location", str(api_dir / "migrations"))
-    cfg.set_main_option("sqlalchemy.url", db_url)
-    return cfg
-
-
-def _reset_schema(db_url: str) -> None:
-    mgr = DatabaseManager(db_url)
-    with mgr.engine.begin() as conn:
-        conn.execute(text("DROP SCHEMA public CASCADE"))
-        conn.execute(text("CREATE SCHEMA public"))
-    mgr.dispose()
 
 
 def test_boto3_artifact_store_fail_closed_and_sha256_integrity() -> None:
@@ -152,8 +133,16 @@ def test_boto3_artifact_store_fail_closed_and_sha256_integrity() -> None:
 
 
 def test_alembic_upgrade_downgrade_and_durable_queue_across_restart() -> None:
-    db_url = _require_postgres_db()
-    _reset_schema(db_url)
+    disp = DisposableDatabaseManager(environment=os.environ)
+    if not disp.can_connect_maintenance():
+        pytest.skip("PostgreSQL 16 maintenance connection unreachable")
+
+    with disp.disposable_database() as owned:
+        disp.verify_owned_database(db_url=owned.db_url, expected_handle=owned)
+        _run_s02_durable_queue_and_migration_checks(owned.db_url)
+
+
+def _run_s02_durable_queue_and_migration_checks(db_url: str) -> None:
     cfg = _alembic_config(db_url)
 
     command.upgrade(cfg, "head")

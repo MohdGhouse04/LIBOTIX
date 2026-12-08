@@ -13,11 +13,12 @@ import pytest
 from alembic import command
 from alembic.config import Config as AlembicConfig
 from fastapi.testclient import TestClient
-from sqlalchemy import text
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
+sys.path.insert(0, str(ROOT / "apps" / "api" / "tests"))
 
+from disposable_db import DisposableDatabaseManager
 from libotix_api.app import create_app
 from libotix_api.config import APIConfig
 from libotix_api.db.models import (
@@ -31,8 +32,6 @@ from libotix_api.db.models import (
 from libotix_api.db.session import DatabaseManager
 from libotix_api.services.artifacts import ArtifactService, ArtifactStore
 from libotix_api.services.queue import OperationQueueService
-
-DEFAULT_TEST_DB = "postgresql+psycopg://127.0.0.1:5432/libotix_test"
 
 
 class _SyntheticArtifactStore(ArtifactStore):
@@ -64,22 +63,18 @@ class _SyntheticArtifactStore(ArtifactStore):
         return data
 
 
-def _require_postgres_db() -> str:
-    db_url = os.environ.get("LIBOTIX_TEST_DATABASE_URL", DEFAULT_TEST_DB)
-    mgr = DatabaseManager(db_url)
-    if not mgr.health_check():
-        mgr.dispose()
-        pytest.skip("PostgreSQL 16 test database unreachable")
-    mgr.dispose()
-    return db_url
-
-
 def test_s03_end_to_end_local_control_plane_skeleton() -> None:
-    db_url = _require_postgres_db()
+    disp = DisposableDatabaseManager(environment=os.environ)
+    if not disp.can_connect_maintenance():
+        pytest.skip("PostgreSQL 16 maintenance connection unreachable")
+
+    with disp.disposable_database() as owned:
+        disp.verify_owned_database(db_url=owned.db_url, expected_handle=owned)
+        _run_walking_skeleton(owned.db_url)
+
+
+def _run_walking_skeleton(db_url: str) -> None:
     mgr = DatabaseManager(db_url)
-    with mgr.engine.begin() as conn:
-        conn.execute(text("DROP SCHEMA public CASCADE"))
-        conn.execute(text("CREATE SCHEMA public"))
     alembic_cfg = AlembicConfig(str(ROOT / "apps" / "api" / "alembic.ini"))
     alembic_cfg.set_main_option(
         "script_location", str(ROOT / "apps" / "api" / "migrations")

@@ -1,5 +1,8 @@
+# NOTE (Q04 UNQUALIFIED): Runtime ranges below remain open pending joint hash-pinned lock
+# verification on Python 3.14.11 with Developer A (see docs/DEPENDENCY_COORDINATION_S01_S03.md).
+# Aligned with Developer A's apps/s01-build-requirements.lock (setuptools==84.2.1).
 [build-system]
-requires = ["setuptools>=75.0"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -51,4 +54,5 @@ line-length = 100
 pythonVersion = "3.12"
 venvPath = "../.."
 venv = ".venv"
+extraPaths = [".", "tests"]
 typeCheckingMode = "standard"

@@ -16,9 +16,9 @@ import pytest
 import yaml
 from alembic import command
 from alembic.config import Config as AlembicConfig
+from disposable_db import DisposableDatabaseManager
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator, FormatChecker
-from sqlalchemy import text
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
@@ -38,7 +38,6 @@ from libotix_api.services.artifacts import ArtifactStore
 from libotix_api.services.github import GitHubReadOnlyClient
 from libotix_api.services.queue import OperationQueueService
 
-DEFAULT_TEST_DB = "postgresql+psycopg://127.0.0.1:5432/libotix_test"
 SESSION_SECRET = "s" * 40
 WEBHOOK_SECRET = "w" * 40
 OPENAPI_SPEC = yaml.safe_load(
@@ -79,22 +78,7 @@ def _validate_contract(schema_name: str, payload: object) -> None:
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(payload)
 
 
-def _require_postgres_db() -> str:
-    db_url = os.environ.get("LIBOTIX_TEST_DATABASE_URL", DEFAULT_TEST_DB)
-    mgr = DatabaseManager(db_url)
-    if not mgr.health_check():
-        mgr.dispose()
-        pytest.skip("PostgreSQL 16 test database unreachable")
-    mgr.dispose()
-    return db_url
-
-
-def _setup_fresh_db(db_url: str) -> None:
-    mgr = DatabaseManager(db_url)
-    with mgr.engine.begin() as conn:
-        conn.execute(text("DROP SCHEMA public CASCADE"))
-        conn.execute(text("CREATE SCHEMA public"))
-    mgr.dispose()
+def _run_migrations(db_url: str) -> None:
     cfg = AlembicConfig(str(ROOT / "apps" / "api" / "alembic.ini"))
     cfg.set_main_option("script_location", str(ROOT / "apps" / "api" / "migrations"))
     cfg.set_main_option("sqlalchemy.url", db_url)
@@ -143,8 +127,17 @@ def test_github_readonly_client_ssrf_and_redirect_guards() -> None:
 
 
 def test_control_plane_auth_csrf_rbac_webhooks_idempotency_etag_and_sse() -> None:
-    db_url = _require_postgres_db()
-    _setup_fresh_db(db_url)
+    disp = DisposableDatabaseManager(environment=os.environ)
+    if not disp.can_connect_maintenance():
+        pytest.skip("PostgreSQL 16 maintenance connection unreachable")
+
+    with disp.disposable_database() as owned:
+        disp.verify_owned_database(db_url=owned.db_url, expected_handle=owned)
+        _run_migrations(owned.db_url)
+        _exercise_control_plane(owned.db_url)
+
+
+def _exercise_control_plane(db_url: str) -> None:
 
     mgr = DatabaseManager(db_url)
     ws_a = uuid.uuid4()

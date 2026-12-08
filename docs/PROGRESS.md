@@ -53,7 +53,7 @@ IDs and phases match `IMPLEMENTATION_PLAN.md`; consult that plan for full scope,
 | Q01 | 1 | TODO | — |
 | Q02 | 1 | TODO | — |
 | Q03 | 1 | TODO | — |
-| Q04 | 1 | TODO | — |
+| Q04 | 1 | BLOCKED | **UNQUALIFIED / BLOCKED**: `apps/api/pyproject.toml` uses open lower-bound version ranges without a reviewed shared runtime lock; API tests ran on `Python 3.12.4` (`Python 3.14.11` & `boto3` absent locally); no GitHub app CI checks configured (`docs/DEPENDENCY_COORDINATION_S01_S03.md`, `CP-B009`) |
 | P02 | 2 | TODO | — |
 | S01 | 3 | IN_PROGRESS | **Dev B `CT-02` foundation + `infra/` Compose done locally** (`APIConfig`, fail-closed strict-bool readiness, RFC 9457 `Problem`, `X-Request-ID`, redacted JSON logging, offline tests); awaits Dev A `feat/s01-reconciled` merge & shared Python `3.14.11` / lockfile alignment (`CP-B007`) |
 | S02 | 3 | IN_PROGRESS | **Dev B `CT-04` PostgreSQL 16 + Alembic + `SKIP LOCKED` queue + `CT-05` `boto3` adapter implemented & PG16-tested** (`upgrade/downgrade`, restart durability, fencing, SHA-256 verification); live `boto3`->SeaweedFS integration `NOT_RUN` (`boto3` not in `.venv`) (`CP-B007`) |
@@ -92,8 +92,8 @@ These are historical reports from the owner-supplied Codex inventory, not checks
 | `bash scripts/verify.sh` | NOT_RUN successfully; earlier Windows Bash access denied | Requires qualified Bash |
 | Reference npm lint / async:validate / types / mock:prism (from `reference/api/`) | UNVERIFIED | See package.json; no success inferred |
 | Codex workspace/network and approval probes | Historical reported restricted operations and owner-approved escalation; effective project config attribution unverified | Coding-tool permissions only, not CT-06 qualification |
-| `apps/api` + `tests/integration/test_s03_walking_skeleton.py` (`pytest` on PG `16.16` `libotix_test`, `Python 3.12.4`) | Executed in `CP-B007` (see checkpoint for exact counts/exit code) | Dev B `S01`–`S03` unit + real PostgreSQL 16 Alembic/`SKIP LOCKED`/control-plane tests; synthetic `ArtifactStore` & `MockTransport` where `boto3`/live GitHub unavailable |
-| `apps/api` static checks (`ruff check`, `ruff format --check`, `pyright`) | Executed in `CP-B007` | Lint, formatting, and standard static type checking on Developer B code |
+| `apps/api` + `tests/integration/test_s03_walking_skeleton.py` (`pytest` on disposable PG `16.16` `libotix_disposable_*`, `Python 3.12.4`) | Executed in `CP-B009` (`24 passed`) | Dev B `S01`–`S03` unit, disposable-DB guard & real PostgreSQL 16 Alembic/`SKIP LOCKED`/control-plane tests; synthetic `ArtifactStore` & `MockTransport` where `boto3`/live GitHub unavailable |
+| `apps/api` static checks (`ruff check`, `ruff format --check`, `pyright`) | Executed in `CP-B009` | Lint, formatting, and standard static type checking on Developer B code |
 | Live `boto3` -> SeaweedFS, Python `3.14.11` matrix, `Q01` LLM, `Q03` Linux/`gVisor` | NOT_RUN / BLOCKED | `boto3` & `Python 3.14.11` absent locally; `Q01` & `Q03` remain disabled |
 | Application, actual provider, sandbox, performance, security, recovery, deployment | NOT_RUN / no qualifying evidence recorded | All mandatory live gates pending |
 
@@ -256,6 +256,17 @@ The following observations were recorded against revision 8e91af9 and describe t
 - Shared-interface coordination & Developer A handoff:
   - Integrate `apps/api/` (`upstream/main` base) with Developer A's `feat/s01-reconciled` (`apps/web/`, `apps/investigation-worker/`, disabled `apps/execution-supervisor/`).
   - Connect Developer A's `CT-03` worker loop to `OperationQueueService` (`claim_next_operation`, `heartbeat_operation`, `checkpoint_progress`, `complete_operation`) and wire `ArtifactService` when `boto3` is approved in the shared Python lockfile (`>=3.12,<3.15` / `3.14.11` verification).
+
+### CP-B009 — Address PR #5 review comments: disposable PG16 guard, regression tests & Q04 lock/Python 3.14.11 status (2026-12-09T01:40+05:30)
+
+- Phase/package/owner authorization: Phase 3 / `S01`–`S03` & Phase 1 / `Q04` (`BLOCKED`) (PR `#5` `CHANGES_REQUESTED` review `6248216910` from Developer A).
+- Event: task checkpoint (`S01`–`S03` remain `IN_PROGRESS`; `Q04` explicitly retained `BLOCKED` / unqualified).
+- Review issues resolved:
+  1. **Removed unsafe destructive database setup/cleanup (`B1`):** Deleted `DEFAULT_TEST_DB`, `LIBOTIX_TEST_DATABASE_URL` fallback, `_reset_schema()`, and `DROP SCHEMA public CASCADE` across `apps/api/tests/test_s02_persistence_and_queue.py`, `apps/api/tests/test_s03_control_plane.py`, and `tests/integration/test_s03_walking_skeleton.py`. Replaced with `apps/api/tests/disposable_db.py` (`DisposableDatabaseManager`), which generates unique `libotix_disposable_<timestamp>_<session>_<run>` DBs via a separate maintenance connection (`LIBOTIX_PG_MAINTENANCE_URL`), stamps `_libotix_disposable_db_owner` with a session token, verifies live `SELECT current_database()` + ownership token before migrations or teardown, and refuses to drop/modify any protected, configured, or unowned database (even if named `*test*`).
+  2. **Added destructive-guard regression suite (`B2`):** Added `apps/api/tests/test_disposable_db_safety.py` verifying rejection without destructive SQL for production/dev/staging/arbitrary/generic-`test` DB names, unowned `libotix_disposable_*` DBs, configured `LIBOTIX_DATABASE_URL`/`LIBOTIX_TEST_DATABASE_URL`, mismatched live `current_database()`, and unavailable identity probes, plus real PG 16 disposable DB cleanup on simulated test failure.
+  3. **Dependency lock & `Python 3.14.11` transparency (`B3`–`B4`):** Aligned `apps/api/pyproject.toml` `[build-system]` to `setuptools==84.2.1` (matching `apps/s01-build-requirements.lock`), marked open version ranges as `Q04` unqualified, added `docs/DEPENDENCY_COORDINATION_S01_S03.md` recording exact `.venv` `Python 3.12.4` versions, missing `boto3` & `Python 3.14.11` (`python3.14 not found` locally), proposed shared hash-pinned runtime lock strategy, and reproducible PowerShell commands for Developer A's `Python 3.14.11` check.
+- Actual repo changes: `apps/api/tests/disposable_db.py`, `apps/api/tests/test_disposable_db_safety.py`, `apps/api/tests/test_s02_persistence_and_queue.py`, `apps/api/tests/test_s03_control_plane.py`, `tests/integration/test_s03_walking_skeleton.py`, `apps/api/pyproject.toml`, `docs/DEPENDENCY_COORDINATION_S01_S03.md`, `docs/PROGRESS.md` (zero Developer A files or `reference/api` contracts modified; zero `Q01`/`Q03` activation).
+- Remaining blockers: `Q04` (`Python 3.14.11` compatibility `NOT RUN`, shared hash-pinned runtime lock + `boto3` pending joint agreement, no GitHub app CI workflow active), `Q01` (live LLM / LangGraph), `Q03` (Linux/`gVisor` `CT-06`), and `SEC-03`/`SEC-05`/`R1-06` follow-ups.
 
 ### Checkpoint template (append a new entry; do not overwrite history)
 
