@@ -5,9 +5,9 @@ Last recorded baseline: 2026-12-07 (owner-supplied repository inventory and subs
 ## 1. Current state
 
 - Current phase: **1 — Qualification** (Phase 0 exit PASS owner-approved on 2026-12-08; Phase 1 `Q02` explicitly authorized by owner).
-- Active package: `Q02` (Developer B local infrastructure qualification — **PARTIALLY QUALIFIED / CLOUD DEFERRED** under consolidated P02 `D1`–`D8`: `PostgreSQL 16`, private `SeaweedFS` S3, and `boto3` approved for local delivery; OCI/cloud qualification **DEFERRED, NOT PASSED**; `Q03` Linux/`gVisor` remains mandatory under Developer A; no `S01` implementation started).
-- Next proposed action: Open Q02 review PR (`chore/b-q02-local-delivery` → `SSOHEB/LIBOTIX:main`), coordinate `PR #3` / Developer A's upcoming reviewable `S01` branch reconciliation, and obtain explicit `S01` authorization.
-- Last checked Git state: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git` (default branch `main`); `upstream/main` at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8` (PR `#1` & PR `#2` merged); PR `#3` (`SSOHEB:integration/q01-main`) open Draft (`0` comments); no Developer A `S01` branch published on `upstream`; historical `chore/b-Q02-hosting-feasibility` (`5988adf`) preserved untouched; fresh review branch `chore/b-q02-local-delivery` created from `upstream/main` (`ff30a38`).
+- Active package: `Q02` (Developer B local infrastructure qualification — **PARTIAL / CLOUD DEFERRED** under owner-reviewed P02 decisions in `docs/P02_JOINT_REVIEW_D1_D8.md` §6: `PostgreSQL 16`, private `SeaweedFS` S3, and `boto3` selected for local delivery; planning approval does not pass qualification; OCI/cloud qualification **DEFERRED, NOT PASSED**; `Q03` Linux/`gVisor` remains a separate **Developer A-owned** prerequisite).
+- Next proposed action: Developer A & owner review PR `#4` (`docs/P02_JOINT_REVIEW_D1_D8.md`, `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`, `docs/PROGRESS.md`), keep `Q02` partial while `boto3`/RLS/TLS/`Q03` remain open, and coordinate `PR #3` / `S01` integration.
+- Last checked Git state: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git` (default branch `main`); `upstream/main` at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8` (PR `#1` & PR `#2` merged); PR `#3` (`SSOHEB:integration/q01-main`) open Draft; PR `#4` (`chore/b-q02-local-delivery`, review comments addressed by including `docs/P02_JOINT_REVIEW_D1_D8.md` & separating approved direction vs evidenced/pending/deferred items); historical `chore/b-Q02-hosting-feasibility` (`5988adf`) preserved untouched.
 - Application baseline: four application directories, shared packages, infra, evals and system tests were placeholder-only. Reference API mock is synthetic, not product implementation.
 - Product delivery: 0 of 14 non-optional Phase 5 packages verified; optional I14 not selected. Overall: 1/30 packages DONE (P00); 1/9 phase exits and 0/7 release gates recorded as passed. Counts are unweighted package counts, not percentage of engineering effort or readiness.
 
@@ -34,8 +34,8 @@ For every owner-authorized execution task, including preparation and qualificati
 | Phase | State | Exit evidence / current note | Approval / checkpoint |
 |---|---|---|---|
 | 0 Context | PASS | Owner accepted R1 and documented source-integrity limits; authority index, AGENTS and public Git initialization verified | Owner closure decision, CP-005 |
-| 1 Qualification | IN_PROGRESS | `Q02` local infrastructure (`PostgreSQL 16`, `SeaweedFS` S3, `boto3` approved) **PARTIALLY QUALIFIED**; cloud OCI **DEFERRED (NOT PASSED)** in `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`; `Q04` Mac toolchain merged in PR `#1` (`7c45e55`); PR `#2` (`ff30a38`) added `q04-trusted-ci.yml`; PR `#3` (open Draft `Q01`); `Q03` pending Dev A | `Q02` local direction approved; gate pending |
-| 2 Planning | PENDING | Approved requirement-linked backlog and review gates; plan prepared, not gate approval | — |
+| 1 Qualification | IN_PROGRESS | `Q02` **PARTIAL** (`PostgreSQL 16.16` & `SeaweedFS 4.57` `arm64` Compose smoke evidenced; `boto3`/RLS/TLS/`Q03`/`Q04` pending; cloud OCI **DEFERRED, NOT PASSED**) in `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`; `Q04` Mac record merged in PR `#1` (`7c45e55`); PR `#2` (`ff30a38`) added `q04-trusted-ci.yml`; PR `#3` (open Draft `Q01`); `Q03` pending Dev A | P02 direction in `docs/P02_JOINT_REVIEW_D1_D8.md`; Q02 gate pending |
+| 2 Planning | IN_PROGRESS | Owner-reviewed P02 `D1`–`D8` decisions and conditions recorded in `docs/P02_JOINT_REVIEW_D1_D8.md` (§6); planning approval does not pass technical qualification or phase exit | `DEC-P02-B01`; P02 closure pending |
 | 3 Walking skeleton | PENDING | Runnable foundations and real minimal end-to-end path | — |
 | 4 Tests and evals | PENDING | Upcoming slice acceptance tests and independent fixture separation | — |
 | 5 Implement | PENDING | Bounded reviewed tasks with relevant tests/security evidence | — |
@@ -51,10 +51,10 @@ IDs and phases match `IMPLEMENTATION_PLAN.md`; consult that plan for full scope,
 |---|---|---|---|
 | P00 | 0 | DONE | Owner-approved Phase 0 closure; evidence and accepted limits in CP-005 |
 | Q01 | 1 | TODO | — |
-| Q02 | 1 | IN_PROGRESS | **PARTIALLY QUALIFIED (LOCAL READY / CLOUD DEFERRED)** (`docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`): Compose `PostgreSQL 16.16` + private `SeaweedFS 4.57` S3 health/roundtrip, `pg_dump`/`pg_restore` + AES-256-CBC roundtrip PASS; `boto3` approved (`S01` install pending); restricted DB roles (`SEC-03`), private S3 custody (`SEC-09`) & `Q03` Linux/`gVisor` (`Dev A`) pending; OCI/cloud **DEFERRED (NOT PASSED)** |
+| Q02 | 1 | IN_PROGRESS | **PARTIAL (LOCAL INFRASTRUCTURE PARTIAL / CLOUD DEFERRED)** (`docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`): **Completed checks:** Compose `PostgreSQL 16.16` + `SeaweedFS 4.57` (`arm64`) HTTP S3 smoke, `pg_dump`/`pg_restore` + AES-256-CBC mechanics PASS. **Pending:** `boto3` install/tests, `amd64` digest pin, `SEC-03` DB roles/`FORCE RLS`/TLS, `SEC-09` private proxy, `R1-06` deletion ledger, `Q03` Linux/`gVisor` (**Dev A**). **Deferred (NOT PASSED):** OCI/cloud provisioning & ingress |
 | Q03 | 1 | TODO | — |
 | Q04 | 1 | TODO | — |
-| P02 | 2 | TODO | — |
+| P02 | 2 | IN_PROGRESS | Owner-reviewed P02 `D1`–`D8` decisions in `docs/P02_JOINT_REVIEW_D1_D8.md` (§6); closure pending (`CP-B008`) |
 | S01 | 3 | TODO | — |
 | S02 | 3 | TODO | — |
 | S03 | 3 | TODO | — |
@@ -128,7 +128,8 @@ Historical file: `../reference/api/validation.R1.txt` (reported present). Do not
 | B06 | OPEN | No actual app/test harness yet; evaluator separation to verify | S01–S03/T01 and later evidence; private materials outside solver context |
 
 Decision log: existing R1 decisions remain authoritative. No new architecture or technology approval recorded here. For new decisions record date, ID, proposed/approved/rejected status, owner, rationale, affected requirements/packages and source/ADR link. Do not rewrite R1 from this log.
-- `2026-12-08` / `DEC-P02-B01` (**APPROVED** per consolidated P02 `D1`–`D8` direction): Prioritize local LIBOTIX delivery; approve `PostgreSQL 16`, private `SeaweedFS` S3-compatible storage, and `boto3` under Developer B ownership (`CT-02`/`CT-04`/`CT-05`/local infra); defer OCI/cloud provisioning and production-scale qualification (**DEFERRED, NOT PASSED**); preserve all R1 requirements, `SEC-01`–`SEC-20`, and mandatory `Q03` Linux/`gVisor` isolation.
+- `2026-12-08` / `DEC-P02-B01` (**OWNER-REVIEWED PLANNING DIRECTION** in tracked [P02_JOINT_REVIEW_D1_D8.md](P02_JOINT_REVIEW_D1_D8.md) §6): Owner accepted P02 local-delivery planning direction, A/B ownership split, `PostgreSQL 16`, private `SeaweedFS` S3-compatible storage, and `boto3` under Developer B ownership (`CT-02`/`CT-04`/`CT-05`/local infra), preferred candidate `Python 3.14.11` (pending verification), `Node 22` LTS (conditional), and Developer A `Q03` Linux/`gVisor` ownership (`CT-06`), while **explicitly deferring OCI/cloud provisioning and production-scale capacity (DEFERRED, NOT PASSED)**. This planning decision does **not** pass technical qualification, security, or phase gates.
+- Note on `CP-B006`: Prior `CP-B006` referenced consolidated `D1`–`D8` decisions while `docs/P02_JOINT_REVIEW_D1_D8.md` was still untracked locally; PR `#4` review (`6248217425`) resolved by committing `docs/P02_JOINT_REVIEW_D1_D8.md` into this branch and keeping provenance/qualification separation explicit (`CP-B008`).
 
 ## 7. Checkpoints and handover
 
@@ -289,6 +290,17 @@ The following observations were recorded against revision 8e91af9 and describe t
   - Post-edit checks: `git diff --check`, secret/OCID scan, `sh scripts/verify.sh`, `.venv/bin/python reference/infrastructure/policy/capacity.py` (see commit #4).
 - Blockers & remaining items: `B05` (`boto3` + multi-arch Compose digest pins in `S01`; restricted DB roles `SEC-03`, private S3 custody `SEC-09`, and deletion-ledger replay in `S02`/`I15`; `Q03` Linux/`gVisor` owned by Dev A; `Q01` `PR #3` blocked for live LLM; cloud/OCI requirements explicitly **DEFERRED, NOT PASSED**).
 - Next proposed task: Push `chore/b-q02-local-delivery` to `origin`, open Q02 review PR against `SSOHEB/LIBOTIX:main`, and await owner authorization to start `S01`.
+
+### CP-B008 — Address PR #4 review comments & include tracked P02 D1–D8 decision record (2026-12-09T01:25+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q02` & Phase 2 / `P02` (PR `#4` `CHANGES_REQUESTED` review `6248217425` from Developer A).
+- Event: task checkpoint (`Q02` remains `IN_PROGRESS` / **PARTIAL — LOCAL INFRASTRUCTURE ONLY / CLOUD DEFERRED**).
+- Review issues resolved:
+  1. Committed the inspected owner-reviewed decision document `docs/P02_JOINT_REVIEW_D1_D8.md` directly into PR `#4` (`chore/b-q02-local-delivery`) so `DEC-P02-B01` provenance is verifiable in tracked history.
+  2. Separated approved P02 planning decisions (`D1`–`D8`), evidenced local checks (`PostgreSQL 16.16`, `SeaweedFS 4.57` `arm64` HTTP smoke, `pg_dump`/`pg_restore`/AES-256-CBC), still-pending technical qualifications (`boto3`, `amd64` digest, `SEC-03` DB roles/`FORCE RLS`/TLS, `SEC-09` private proxy, `R1-06` deletion ledger, Dev A `Q03` Linux/`gVisor`, `Q04` `Python 3.14.11`/lockfiles), and deferred cloud/OCI items (**NOT PASSED**) in both `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md` and `docs/PROGRESS.md`.
+  3. Clarified explicitly that P02 direction approval is not technical qualification evidence and kept `Q02` partial and `Q03` Developer A-owned.
+- Actual repo changes: `docs/P02_JOINT_REVIEW_D1_D8.md`, `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`, `docs/PROGRESS.md` (preserving all original `Q02` IDs, historical OCI blocks, and prior checkpoints).
+- Post-edit checks: `git diff --check`, secret/OCID grep, `sh scripts/verify.sh`, `.venv/bin/python reference/infrastructure/policy/capacity.py`, and `.venv/bin/python scripts/readiness_guard.py --verification-exit 0` (see commit #5 verification).
 
 ### Checkpoint template (append a new entry; do not overwrite history)
 

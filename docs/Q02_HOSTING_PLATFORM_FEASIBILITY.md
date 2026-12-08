@@ -4,7 +4,7 @@
 - **Date:** 2026-12-08
 - **Base revision:** `upstream/main` (`ff30a3859c0053ee434353a7f0b6dd4092ae82b8`, PR `#2` merge commit; synced via `git merge --ff-only` from `7c45e55`)
 - **Branch:** `chore/b-q02-local-delivery` (preserving `chore/b-Q02-hosting-feasibility` `5988adf` as historical OCI qualification record)
-- **Verdict:** **PARTIALLY QUALIFIED (LOCAL INFRASTRUCTURE READY / CLOUD DEFERRED)** — Consolidated P02 `D1`–`D8` approval prioritizes local delivery: `PostgreSQL 16`, `SeaweedFS` private S3-compatible storage, and `boto3` are approved under Developer B ownership; cloud OCI qualification and production-scale hosting are **DEFERRED (NOT PASSED)**; `Q03` separate Linux/`gVisor` execution isolation remains mandatory under Developer A ownership. Historical OCI account-block evidence (`BLOCKED — DESIGNATED ACCOUNT ACCESS UNAVAILABLE`) is preserved unchanged in Sections 1–4.
+- **Verdict:** **PARTIAL (`PARTIALLY QUALIFIED — LOCAL INFRASTRUCTURE ONLY / CLOUD DEFERRED`)** — Under the owner-reviewed P02 direction recorded in [P02_JOINT_REVIEW_D1_D8.md](P02_JOINT_REVIEW_D1_D8.md) (§6), `PostgreSQL 16`, `SeaweedFS` private S3-compatible storage, and `boto3` are selected for local control-plane delivery under Developer B ownership; cloud OCI qualification and cloud deployment remain **DEFERRED (NOT PASSED)**; and `Q03` separate Linux/`gVisor` execution isolation remains an unverified **Developer A-owned** prerequisite. Planning approval is **not** technical qualification evidence; historical OCI account-block evidence (`BLOCKED — DESIGNATED ACCOUNT ACCESS UNAVAILABLE`) is preserved unchanged in Sections 1–4.
 
 > **Evidence boundary:** This record strictly separates **actual account/live-host evidence** (none authorized or executed in this session), **public vendor documentation** (desk-checked 2026-12-08), **local development-host checks** (MacBook M4 `arm64`, PostgreSQL `16.16`, Docker Desktop `29.9.3`), and **design assumptions/estimates** (`docs/04-technology/`, `docs/07-infrastructure/`, `reference/infrastructure/policy/`). Mac Docker Desktop (`Linux 7.0.14-linuxkit`, `runc`-only) does **not** qualify `CT-06` or replace Developer A's `Q03` Linux/gVisor isolation tests.
 
@@ -232,20 +232,32 @@ This section provides the host compatibility baseline Developer A needs for `Q01
 
 ---
 
-## 5. Approved Local-Delivery Q02 Direction (Consolidated P02 Baseline, 2026-12-08)
+## 5. Approved Local-Delivery Q02 Direction & Qualification Disposition (`2026-12-08`)
 
-Following consolidated P02 `D1`–`D8` approval, cloud OCI provisioning is **DEFERRED (NOT PASSED)** and `Q02` shifts to qualifying local control-plane infrastructure under Developer B ownership (`CT-02`, `CT-04`, `CT-05`, `infra/`):
+Following the owner-reviewed P02 `D1`–`D8` decisions documented in [P02_JOINT_REVIEW_D1_D8.md](P02_JOINT_REVIEW_D1_D8.md) (§6), cloud OCI provisioning and cloud deployment are **DEFERRED (NOT PASSED)** and `Q02` prioritizes qualifying local control-plane infrastructure under Developer B ownership (`CT-02`, `CT-04`, `CT-05`, `infra/`). **P02 planning/direction approval is not technical qualification evidence**; the disposition below strictly separates approved decisions, completed local checks, pending qualifications, and deferred cloud requirements:
 
-| Local Area | Approved Stack / Control | Current Evidence (`2026-12-08`) | Status |
-|---|---|---|---|
-| **PostgreSQL 16 (`CT-04`)** | Self-hosted `PostgreSQL 16` + `Alembic` + `SQLAlchemy` + `psycopg 3`; durable `Operation` / `CaseEvent` `SKIP LOCKED` queue | Local Homebrew `16.16` & Compose `postgres:16` (`16.16`, `linux/arm64`, `Healthy` in `2.2s`) verified with `SQLAlchemy 2.1.10`, `psycopg 3.3.9`, `alembic 1.20.1`, commit/rollback/`SKIP LOCKED` | **VERIFIED** (local engine/Compose; app schema pending `S02`) |
-| **SeaweedFS private S3 (`CT-05`)** | `chrislusf/seaweedfs` S3-compatible private store (pinned multi-arch digest; Mac `arm64` `sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f`, `30GB 4.57`) | Verified via `docker compose up -d --wait` (`Healthy` in `4.7s`): bucket create (`200`), PUT (`200`), HEAD (`200`), GET (`200`) + SHA-256 (`44b1b966...`), DELETE (`204`), post-delete `404` | **VERIFIED** (Compose S3 roundtrip; multi-arch `amd64` digest pin pending `S01`) |
-| **Python S3 client (`boto3`)** | **`boto3`** approved as Python S3 client for `CT-05` adapter | Approved in P02; **not yet installed in `.venv/`** (prior local smoke checks used `httpx`; `boto3` pin + SigV4 adapter tests scheduled for `S01`/`S02`) | **APPROVED / PENDING INSTALL (`S01`)** |
-| **Local backup, restore & integrity** | `pg_dump -Fc` + `pg_restore` + encrypted bundle (`openssl enc -aes-256-cbc -pbkdf2`) + SHA-256 verification + independent deletion ledger (`R1-06`, `NFR-10`, `NFR-21`) | Local `pg_dump -Fc` (`0.981s`) / `pg_restore` (`0.582s`) and AES-256-CBC roundtrip (`18.7 ms`, SHA-256 match) verified on `libotix_dev` | **PARTIALLY QUALIFIED** (mechanics verified; deletion-ledger replay & separate custody path pending `S02`/`I15`) |
-| **Private artifact access & workspace isolation** | Private buckets only (`SEC-09`, `TH-07`); workspace-scoped opaque object keys; SHA-256 + byte-ceiling + symlink/traversal checks; private API proxy downloads; no cross-workspace dedupe | Enforced by design in `SECURITY.md` & `openapi.yaml`; proxy/RBAC implementation in `S02`/`I01` | **DESIGN APPROVED / PENDING IMPL (`S02`)** |
-| **Restricted database privileges** | Non-owner, non-superuser runtime DB roles for `CT-02`/`CT-03` (`NO BYPASSRLS`, `FORCE RLS` evaluation per `SEC-03`, `TH-05`); transaction-local `workspace_id` context; separate migration/backup role; zero DB creds on `CT-06`; `NF-07` TLS `5432` | Local Homebrew PG `16.16` runs `ssl=off` (dev default); restricted DB roles, `FORCE RLS`, and TLS enforcement to be implemented & tested in `S02`/`I01` | **DESIGN APPROVED / PENDING IMPL (`S02`)** |
-| **`Q03` dependency & ownership handoff** | **Developer A** owns `Q03` & `CT-06` (`apps/execution-supervisor/`). Separate Linux host/VM (`kernel >= 5.6` + `gVisor runsc`), `NF-09` private mTLS, `NF-10`/`NF-14` zero-egress/no-DNS/no-metadata, `cgroup v2` caps, no host mounts/Docker socket | Mac Docker (`Linux 7.0.14-linuxkit`, `CgroupVersion=2`, `runc`-only, `runsc` absent) confirmed **NOT** a `CT-06` sandbox; zero target-repo execution on control hosts | **BLOCKED / PENDING DEV A (`Q03`)** |
-| **Cloud & production-scale requirements** | OCI Always Free account, `VM.Standard.A1.Flex` (`2` OCPU / `12 GB`), OCI Object Storage/Block/LB/Reserved IPv4, OCI Budgets vs Compartment Quotas, Let's Encrypt 6-day IP ACME certs, `AL-13` threshold tuning, public GitHub webhook edge, external cloud backup custody | Historical OCI desk & local probes preserved in Sections 1–4; no OCI account accessed or provisioned | **DEFERRED (NOT PASSED)** |
+### A. Decisions Approved by Owner / Developer A ([P02_JOINT_REVIEW_D1_D8.md](P02_JOINT_REVIEW_D1_D8.md) §6)
+- **`D1`–`D2` Runtime & pins:** `Python 3.14.11` approved **as preferred candidate only** (cross-platform verification pending); `pip >= 26.2`, `langgraph >= 1.2.14`, LangSmith/external telemetry disabled, shared root/aligned lock strategy pending joint verification.
+- **`D3` Frontend baseline:** `Node 22` LTS conditionally approved pending compatibility with Developer A's redesigned `apps/web/`.
+- **`D4` Control-plane data stores:** `PostgreSQL 16`, private `SeaweedFS` S3-compatible storage, and `boto3` approved for local delivery under Developer B ownership.
+- **`D6` Execution boundary (`Q03`):** Developer A owns `Q03` and `CT-06` on a separate isolated Linux VM with `gVisor runsc` (zero target-repository execution on developer/control hosts).
+- **`D8` Release & deferrals:** Local `D01` release scope accepted; cloud OCI provisioning, production-scale throughput, and external cloud ingress remain **DEFERRED (NOT PASSED)**.
+
+### B. Technical Qualifications Completed & Evidenced (`Q02` Local Checks)
+| Local Area | Verified Evidence (`2026-12-08`, Mac `arm64`) | Status |
+|---|---|---|
+| **PostgreSQL 16 engine (`CT-04`)** | Local Homebrew `16.16` & Compose `postgres:16` (`16.16`, `linux/arm64`, `Healthy` in `2.2s`) verified with `SQLAlchemy 2.1.10`, `psycopg 3.3.9`, `alembic 1.20.1`, commit/rollback/`SKIP LOCKED` | **VERIFIED (local engine only)** |
+| **SeaweedFS S3 smoke (`CT-05`)** | `chrislusf/seaweedfs@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f` (`4.57 linux/arm64`) via `docker compose up -d --wait` (`Healthy` in `4.7s`): bucket create (`200`), PUT (`200`), HEAD (`200`), GET (`200`) + SHA-256 (`44b1b966...`), DELETE (`204`), post-delete `404` | **VERIFIED (Compose `arm64` smoke via HTTP)** |
+| **Local backup/encryption mechanics** | Local `pg_dump -Fc` (`0.981s`) / `pg_restore` (`0.582s`) and `openssl enc -aes-256-cbc -pbkdf2` roundtrip (`18.7 ms`, SHA-256 match) on `libotix_dev` | **PARTIAL (mechanics only)** |
+
+### C. Qualifications Still Pending (Not Yet Satisfied)
+- **`boto3` & multi-arch S3 adapter (`CT-05`):** `boto3` is approved in `D4` but **not yet installed** in `.venv/` (Compose S3 probe used raw HTTP/httpx); `boto3` integration tests and pinned `linux/amd64` SeaweedFS digest verification remain **PENDING**.
+- **Security & isolation controls (`CT-04` / `CT-05`):** Non-owner/non-superuser runtime DB roles (`NO BYPASSRLS`, `FORCE RLS` evaluation per `SEC-03`), `NF-07` TLS `5432` (local Homebrew PG runs `ssl=off`), private API artifact proxy/RBAC (`SEC-09`), and independent `R1-06` deletion-ledger replay remain **PENDING**.
+- **Separate `Q03` Linux/`gVisor` boundary (Developer A):** Mac Docker (`Linux 7.0.14-linuxkit`, `CgroupVersion=2`, `runc`-only, `runsc` absent) is confirmed **NOT** a `CT-06` sandbox; Developer A's separate Linux host selection and `Q03` isolation tests remain **BLOCKED / PENDING DEV A**.
+- **Shared runtime & locks (`Q04`):** `Python 3.14.11` macOS/Linux verification and cross-platform dependency lock alignment remain **PENDING**.
+
+### D. Requirements Explicitly Deferred (**NOT PASSED**)
+- OCI Always Free account/tenancy verification, home-region `VM.Standard.A1.Flex` capacity, OCI Object Storage/Block/Reserved IPv4 quotas, OCI Budgets vs Compartment Quotas, Let's Encrypt 6-day IP ACME certs, `AL-13` threshold tuning, public GitHub webhook ingress edge, external cloud backup hardware custody, and production-scale capacity remain **DEFERRED (NOT PASSED)**. Historical OCI desk and local probes are preserved unchanged in Sections 1–4.
 
 ### Compose Verification Evidence (`2026-12-08`, Local Mac `arm64`)
 - `docker compose version` → `Docker Compose version v5.7.0` (`Docker 29.9.3`).
