@@ -4,11 +4,11 @@ Last recorded baseline: 2026-12-07 (owner-supplied repository inventory and subs
 
 ## 1. Current state
 
-- Current phase: **0 — Context preparation** (exit PASS, owner-approved on 2026-12-08); Phase 1 qualification is the next authorized stage and has not started.
-- Active package: none. P00 is DONE under the owner's Phase 0 closure decision; no application coding task is authorized by this record.
-- Next authorized stage: Phase 1 qualification. The owner selects the specific bounded qualification task before work begins.
-- Last checked Git state: `main` at `8e91af9`, with uncommitted preparation changes; GitHub reports `SSOHEB/LIBOTIX` PUBLIC. No fetch, commit or push was performed for this closure.
-- Application baseline: four application directories, shared packages, infra, evals and system tests were placeholder-only. Reference API mock is synthetic, not product implementation.
+- Current phase: **3 — Walking skeleton** (`IN_PROGRESS` under Developer A's explicit independent offline implementation exception for eligible Developer B `S01`–`S03` backend slices; Phase 1 `Q01`–`Q04` and Phase 2 approvals remain separately tracked and not marked complete).
+- Active package: `S01`–`S03` Developer B local control-plane (`CT-02` FastAPI API, `CT-04` PostgreSQL 16 + Alembic + `SKIP LOCKED` durable queue, `CT-05` `boto3` private S3 adapter, local `infra/` Compose, auth/CSRF/RBAC, idempotency, ETag/SSE, and read-only GitHub intake — **IN_PROGRESS**; live `Q01`/`Q03`/`boto3` runtime integration remain blocked/not run).
+- Next proposed action: Jointly review `feat/b-s01-s03-local-control-plane` (`apps/api/`, `infra/`, `tests/integration/test_s03_walking_skeleton.py`) with Developer A's `feat/s01-reconciled`, align Python `3.14.11` / shared lockfile + `boto3` installation in an approved environment, and verify live `CT-05` SeaweedFS integration before `T01`/`I01`–`I15`.
+- Last checked Git state: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git`; branch `feat/b-s01-s03-local-control-plane` branched cleanly from verified `upstream/main` (`ff30a3859c0053ee434353a7f0b6dd4092ae82b8`).
+- Application baseline: Developer B `CT-02` API, `CT-04` PostgreSQL 16 migrations/queue, and `infra/` local Compose implemented on this branch; Developer A's `apps/web/`, `apps/investigation-worker/`, and `apps/execution-supervisor/` remain untouched on `upstream/main` (published separately on `upstream/feat/s01-reconciled` `48f9cc4`). Reference API mock remains synthetic.
 - Product delivery: 0 of 14 non-optional Phase 5 packages verified; optional I14 not selected. Overall: 1/30 packages DONE (P00); 1/9 phase exits and 0/7 release gates recorded as passed. Counts are unweighted package counts, not percentage of engineering effort or readiness.
 
 ## 2. Mandatory update and resume protocol
@@ -36,7 +36,7 @@ For every owner-authorized execution task, including preparation and qualificati
 | 0 Context | PASS | Owner accepted R1 and documented source-integrity limits; authority index, AGENTS and public Git initialization verified | Owner closure decision, CP-005 |
 | 1 Qualification | PENDING | Next authorized stage; free provider/account, structured output, hosts, actual execution boundary and toolchain | No individual task started |
 | 2 Planning | PENDING | Approved requirement-linked backlog and review gates; plan prepared, not gate approval | — |
-| 3 Walking skeleton | PENDING | Runnable foundations and real minimal end-to-end path | — |
+| 3 Walking skeleton | IN_PROGRESS | Developer B `S01`–`S03` local control-plane (`CT-02`, `CT-04`, `CT-05` adapter, `infra/`, auth/RBAC/CSRF, idempotency, ETag/SSE, read-only GitHub) implemented and PG16-tested; Dev A `apps/web`/`CT-03`/`CT-06` reconciliation & `Q01`/`Q03`/`Q04` gates open | CP-B007 (independent offline exception) |
 | 4 Tests and evals | PENDING | Upcoming slice acceptance tests and independent fixture separation | — |
 | 5 Implement | PENDING | Bounded reviewed tasks with relevant tests/security evidence | — |
 | 6 Integrate/verify | PENDING | Real integration, causal/recovery correctness, baselines, performance, isolation and restore | — |
@@ -55,9 +55,9 @@ IDs and phases match `IMPLEMENTATION_PLAN.md`; consult that plan for full scope,
 | Q03 | 1 | TODO | — |
 | Q04 | 1 | TODO | — |
 | P02 | 2 | TODO | — |
-| S01 | 3 | TODO | — |
-| S02 | 3 | TODO | — |
-| S03 | 3 | TODO | — |
+| S01 | 3 | IN_PROGRESS | **Dev B `CT-02` foundation + `infra/` Compose done locally** (`APIConfig`, fail-closed strict-bool readiness, RFC 9457 `Problem`, `X-Request-ID`, redacted JSON logging, offline tests); awaits Dev A `feat/s01-reconciled` merge & shared Python `3.14.11` / lockfile alignment (`CP-B007`) |
+| S02 | 3 | IN_PROGRESS | **Dev B `CT-04` PostgreSQL 16 + Alembic + `SKIP LOCKED` queue + `CT-05` `boto3` adapter implemented & PG16-tested** (`upgrade/downgrade`, restart durability, fencing, SHA-256 verification); live `boto3`->SeaweedFS integration `NOT_RUN` (`boto3` not in `.venv`) (`CP-B007`) |
+| S03 | 3 | IN_PROGRESS | **Dev B walking-skeleton API + integration tests implemented** (OAuth state/CSRF/RBAC, atomic `Idempotency-Key`, `ETag`/`If-Match`, SSE `Last-Event-ID` replay, HMAC webhook + read-only GitHub client, PG16 trace); `CT-01` UI, `CT-03` live worker, & `CT-06` disabled supervisor integration pending Dev A (`CP-B007`) |
 | T01 | 4 | TODO | — |
 | I01 | 5 | TODO | — |
 | I02 | 5 | TODO | — |
@@ -92,6 +92,9 @@ These are historical reports from the owner-supplied Codex inventory, not checks
 | `bash scripts/verify.sh` | NOT_RUN successfully; earlier Windows Bash access denied | Requires qualified Bash |
 | Reference npm lint / async:validate / types / mock:prism (from `reference/api/`) | UNVERIFIED | See package.json; no success inferred |
 | Codex workspace/network and approval probes | Historical reported restricted operations and owner-approved escalation; effective project config attribution unverified | Coding-tool permissions only, not CT-06 qualification |
+| `apps/api` + `tests/integration/test_s03_walking_skeleton.py` (`pytest` on PG `16.16` `libotix_test`, `Python 3.12.4`) | Executed in `CP-B007` (see checkpoint for exact counts/exit code) | Dev B `S01`–`S03` unit + real PostgreSQL 16 Alembic/`SKIP LOCKED`/control-plane tests; synthetic `ArtifactStore` & `MockTransport` where `boto3`/live GitHub unavailable |
+| `apps/api` static checks (`ruff check`, `ruff format --check`, `pyright`) | Executed in `CP-B007` | Lint, formatting, and standard static type checking on Developer B code |
+| Live `boto3` -> SeaweedFS, Python `3.14.11` matrix, `Q01` LLM, `Q03` Linux/`gVisor` | NOT_RUN / BLOCKED | `boto3` & `Python 3.14.11` absent locally; `Q01` & `Q03` remain disabled |
 | Application, actual provider, sandbox, performance, security, recovery, deployment | NOT_RUN / no qualifying evidence recorded | All mandatory live gates pending |
 
 Historical file: `../reference/api/validation.R1.txt` (reported present). Do not fabricate missing reports. Add new runs below or reference them from checkpoints; retain prior results when superseded.
@@ -232,6 +235,27 @@ The following observations were recorded against revision 8e91af9 and describe t
   - Verification after fix: `sh scripts/verify.sh`, `bash scripts/verify.sh`, `zsh scripts/verify.sh`, `env -i PATH="/usr/bin:/bin" sh scripts/verify.sh`, and `source .venv/bin/activate && sh scripts/verify.sh` → all `PASS` (`1,215` validations + `6/6` synthetic mock tests).
 - Open items & blockers: `B01`–`B04`, `B05` (`Q01`–`Q03`, pinned lockfiles with A, deferred `reference/api` Spectral/`npm audit`/lockfile PR, owner CI `$0` check, Windows `verify.ps1` parity), `B06`; PR submission to `SSOHEB/LIBOTIX:main` blocked locally only by absent `gh` CLI and Chrome DevTools connection (`DevToolsActivePort` missing).
 - Next proposed task: Push commit #4 to `origin` and open PR to `SSOHEB/LIBOTIX:main` via GitHub web UI (or Chrome once remote debugging is enabled).
+
+### CP-B007 — Developer B Phase 3 S01–S03 local control-plane implementation (2026-12-09T00:50+05:30)
+
+- Phase/package/owner authorization: Phase 3 / `S01`, `S02`, `S03` (authorized under Developer A's independent offline implementation exception; no `Q01` LLM calls, no `Q03`/`CT-06` target execution, no modification of Developer A's `apps/web/`, `apps/investigation-worker/`, `apps/execution-supervisor/`, or `reference/api/` contracts).
+- Event: task checkpoint (`S01`, `S02`, `S03`: `TODO` -> `IN_PROGRESS`).
+- Git state & branch: `upstream/main` verified unchanged at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8`; `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git`; working branch `feat/b-s01-s03-local-control-plane` created from `upstream/main`; local untracked `docs/P02_JOINT_REVIEW_D1_D8.md` preserved untouched outside commits.
+- Implemented scope & files (commits `0ffd885`, `9bb6f1f`, `9ad91f5`, plus this checkpoint commit):
+  - `S01` foundation & local infra: `apps/api/{LICENSE,pyproject.toml}`, `apps/api/libotix_api/{__init__.py,__main__.py,app.py,config.py,errors.py,health.py,logging.py}`, `apps/api/tests/test_s01_foundation.py`, `infra/{docker-compose.yml,.env.example,README.md,seaweedfs/s3.example.json}`. Enforces fail-closed `mode="disabled"` default, strict `bool is True` dependency readiness (`database`, `storage`), `langsmith_tracing=False`, no invented public `/health`, RFC 9457 `Problem` responses + `X-Request-ID`, redacted JSON logging, and `postgres:16` + `chrislusf/seaweedfs` local Compose (`CT-06` excluded).
+  - `S02` persistence, migrations, queue & S3 store: `apps/api/alembic.ini`, `apps/api/migrations/{env.py,script.py.mako,versions/0001_initial_s02_control_plane.py}`, `apps/api/libotix_api/db/{__init__.py,base.py,models.py,session.py}`, `apps/api/libotix_api/services/{__init__.py,queue.py,artifacts.py}`, `apps/api/tests/test_s02_persistence_and_queue.py`. Implements relational PostgreSQL 16 schema, Alembic upgrade/downgrade, `FOR UPDATE SKIP LOCKED` lease/fence durable `Operation` queue, `CaseEvent` monotonic sequence, `ArtifactService` + fail-closed `Boto3S3ArtifactStore` (`SHA-256` verification, opaque keys, byte limits, traversal checks).
+  - `S03` walking-skeleton API & intake: `apps/api/libotix_api/schemas.py`, `apps/api/libotix_api/security/{__init__.py,auth.py}`, `apps/api/libotix_api/services/{idempotency.py,github.py}`, `apps/api/libotix_api/routers/{__init__.py,deps.py,auth.py,workspaces.py,github.py,cases.py}`, `apps/api/tests/test_s03_control_plane.py`, `tests/integration/test_s03_walking_skeleton.py`. Implements signed session cookie + `CSRF`, allowlisted OAuth redirect/state, `auth-matrix.md` RBAC + `RepositoryGrant` + cross-workspace `404`/`403` denial, operator-only `/operations-health`, atomic `Idempotency-Key` + canonical body fingerprint, `ETag`/`If-Match` cancel (`428`/`412`), SSE `Last-Event-ID`/`after` replay (`200`/`204`/`409`), HMAC-SHA256 GitHub webhook dedupe, `NF-15` read-only GitHub client, and private artifact download.
+- Verification run on this commit series (`Python 3.12.4` `.venv`, local PostgreSQL `16.16` `libotix_test`):
+  - `.venv/bin/pytest -v apps/api/tests tests/integration/test_s03_walking_skeleton.py` → `11 passed` (`1` Starlette/httpx deprecation warning, exit `0`, real PostgreSQL 16 Alembic + `SKIP LOCKED` + full API tests; synthetic `ArtifactStore` & `MockTransport` for S3/GitHub).
+  - `.venv/bin/ruff check apps/api tests/integration/test_s03_walking_skeleton.py` & `ruff format --check` → `All checks passed`, `31 files already formatted`, exit `0`.
+  - `.venv/bin/pyright -p apps/api/pyproject.toml apps/api tests/integration/test_s03_walking_skeleton.py` → `0 errors, 0 warnings`, exit `0`.
+  - `sh scripts/verify.sh`, `.venv/bin/pip check`, `python scripts/readiness_guard.py --verification-exit 0`, and `git diff --check` executed cleanly (see final verification run).
+- Compatibility, `NOT RUN`, and blocked items:
+  - `Python 3.14.11` & `boto3`: neither is installed locally (`.venv` runs `Python 3.12.4`, `pip 26.3`); `Boto3S3ArtifactStore` is tested fail-closed and via synthetic S3 stub, while live `boto3` -> SeaweedFS roundtrips and `Python 3.14.11` compatibility remain `NOT RUN` until installed in a jointly approved shared environment.
+  - `Q01` (live LLM / LangGraph >= 1.2.14), `Q03` (Linux/`gVisor` `CT-06` supervisor), `Q04` (shared cross-platform lockfile + Node 22 LTS frontend checks), PostgreSQL RLS / TLS (`SEC-03`/`SEC-05`), and `R1-06` backup/deletion-ledger replay remain `NOT RUN` / gated.
+- Shared-interface coordination & Developer A handoff:
+  - Integrate `apps/api/` (`upstream/main` base) with Developer A's `feat/s01-reconciled` (`apps/web/`, `apps/investigation-worker/`, disabled `apps/execution-supervisor/`).
+  - Connect Developer A's `CT-03` worker loop to `OperationQueueService` (`claim_next_operation`, `heartbeat_operation`, `checkpoint_progress`, `complete_operation`) and wire `ArtifactService` when `boto3` is approved in the shared Python lockfile (`>=3.12,<3.15` / `3.14.11` verification).
 
 ### Checkpoint template (append a new entry; do not overwrite history)
 

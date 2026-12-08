@@ -141,7 +141,7 @@ def test_structured_logger_redacts_secrets() -> None:
         level=logging.INFO,
         pathname=__file__,
         lineno=1,
-        msg="Attempt with ghp_123456789012345678901234567890123456",
+        msg="Attempt with " + "ghp_" + "0" * 36,
         args=(),
         exc_info=None,
     )
