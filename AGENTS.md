@@ -7,6 +7,7 @@ Libotix investigates cross-repository CI failures through controlled experiments
 - Follow `docs/CONVENTIONS.md` for approved coding and engineering conventions.
 - Follow SECURITY.md for security controls, required verification evidence and vulnerability reporting.
 - Use `docs/IMPLEMENTATION_PLAN.md` for dependency-ordered tasks and acceptance criteria; execute only the owner-approved task.
+- Use `.agents/skills/README.md` to find task-specific coding-agent skills.
 - Read `docs/RECONCILED_BASELINE_R1.md` (R1, the governing reconciled decisions) and use `docs/README.md` to find task-specific specifications, document precedence and authoritative contracts.
 - R1 supersedes conflicting legacy decisions; retain mandatory safety and product requirements. If a conflict remains, stop the affected task and ask the owner, quoting both sources and identifying their sections.
 - Consult R1-02 (causal policy, CP-R1), R1-03 (recovery policy, RP-R1), R1-04 (wire contracts and access), and R1-05 (execution trust) when touching those responsibilities.

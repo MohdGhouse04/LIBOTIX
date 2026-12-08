@@ -1,0 +1,11 @@
+# Direct command prefixes only. Project rules require a trusted project layer.
+# Complex shell invocations and non-shell tools require separate controls.
+prefix_rule(pattern = ["git", "clean"], decision = "forbidden", justification = "Destructive cleanup is blocked; request a reviewed alternative.")
+prefix_rule(pattern = ["git", ["reset", "restore", "commit", "push"]], decision = "prompt", justification = "Owner approval is required for Git mutations.")
+prefix_rule(pattern = ["pip", "install"], decision = "prompt", justification = "Dependency installation requires owner approval.")
+prefix_rule(pattern = ["pip3", "install"], decision = "prompt", justification = "Dependency installation requires owner approval.")
+prefix_rule(pattern = ["python", "-m", "pip", "install"], decision = "prompt", justification = "Dependency installation requires owner approval.")
+prefix_rule(pattern = ["npm", ["install", "ci", "i"]], decision = "prompt", justification = "Dependency installation requires owner approval.")
+prefix_rule(pattern = ["npx"], decision = "prompt", justification = "External executable use requires owner approval.")
+prefix_rule(pattern = ["docker", ["push", "run", "compose"]], decision = "prompt", justification = "External execution or deployment requires owner approval.")
+prefix_rule(pattern = [["terraform", "tofu"], ["apply", "destroy"]], decision = "prompt", justification = "Provisioning requires owner approval.")

@@ -1,0 +1,35 @@
+%% LIBOTIX_C4_L1_Context — HLD v0.2; proposed; rendered SVG is authoritative layout.
+flowchart LR
+    people["Engineering users<br/>[Person group]<br/>Software engineer · investigates<br/>Reviewer · records decisions<br/>Repository owner · grants access<br/>Engineering lead · reviews usage"]
+    operator["Operator<br/>[Person]<br/>Monitors health, limits and<br/>approved deletion."]
+    tester["Tester<br/>[Person]<br/>Supplies labeled fixtures;<br/>evaluates outcomes."]
+    identity["GitHub identity<br/>[Software system (external)]<br/>Authenticates the user identity;<br/>does not grant repository access."]
+    github["GitHub / GitHub Actions<br/>[Software system (external)]<br/>Provides CI events, logs and<br/>read-only source revisions."]
+    model["Approved model provider<br/>[Software system (external)]<br/>Returns structured AI proposals<br/>and usage; provider TBD."]
+    registry["Approved package registry<br/>[Software system (external)]<br/>Supplies pinned public wheels;<br/>e.g., PyPI (not yet approved)."]
+    libotix["LIBOTIX<br/>[Software system]<br/>Investigates CI failures across repositories.<br/>Tests proposed causes in controlled experiments.<br/>Identifies supported shared and alternative factors.<br/>Verifies proposed recovery within tested scope.<br/>Reports unresolved findings and supporting evidence.<br/>Keeps engineers in control: no remote code writes."]
+    people -->|"Connects repositories; starts cases / reviews evidence and exports (HTTPS)"| libotix
+    operator -->|"Monitors health; manages limits / and approved deletion"| libotix
+    tester -->|"Supplies fixtures and evaluates / outcomes (interface TBD)"| libotix
+    libotix -->|"Authenticates users via OAuth / [C/R] HTTPS"| identity
+    github -.->|"Delivers signed CI events / [C] HTTPS"| libotix
+    libotix -->|"Reads authorized CI and source / [C/R] HTTPS; read-only"| github
+    libotix -->|"Requests bounded reasoning / [C] HTTPS; gated egress"| model
+    libotix -->|"Acquires pinned public wheels / [P] HTTPS"| registry
+    classDef person fill:#E8F5F2,stroke:#367A71,color:#172B43
+    classDef external fill:#F1F3F6,stroke:#7A8999,color:#172B43
+    classDef system fill:#E8F1FD,stroke:#336DAA,color:#172B43
+    classDef data fill:#EEF1FC,stroke:#596DA7,color:#172B43
+    classDef execution fill:#FFF3DF,stroke:#AE7435,color:#172B43
+    class people person
+    class operator person
+    class tester person
+    class identity external
+    class github external
+    class model external
+    class registry external
+    class libotix system
+    linkStyle 3 stroke:#A23D38,color:#A23D38
+    linkStyle 4 stroke:#A23D38,color:#A23D38
+    linkStyle 5 stroke:#A23D38,color:#A23D38
+    linkStyle 6 stroke:#A23D38,color:#A23D38

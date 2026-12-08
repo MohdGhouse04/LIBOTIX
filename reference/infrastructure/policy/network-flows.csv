@@ -1,0 +1,16 @@
+ID,Source,Destination,Protocol,Classification,Required rule
+NF-01,Browser,CT-02 edge,HTTPS 443,Confidential,"Public TLS, session + CSRF; no direct DB"
+NF-02,GitHub Actions,CT-02 edge,HTTPS 443,Confidential,Signed bounded event; HMAC + scope
+NF-03,CT-02,GitHub identity,HTTPS 443,Restricted credential,Approved destination only; server exchange
+NF-04,CT-03,GitHub source API,HTTPS 443,Confidential,"Read-only, scoped tokens; redirect checks"
+NF-05,CT-03,Approved registry,HTTPS 443,Public inputs,Pinned packages; no private names or arbitrary URL
+NF-06,CT-03 AI Gateway,Approved model,HTTPS 443,Confidential sanitized,"Free-only, data terms approved; no restricted input"
+NF-07,CT-02/03,CT-04,PostgreSQL TLS 5432,Confidential,"Private network, separate scoped identities"
+NF-08,CT-02/03,CT-05,HTTPS object API 443,Confidential,"Private bucket, scoped service and proxy"
+NF-09,CT-03,CT-06,Private mTLS HTTPS (port TBD),Confidential,"Manifest/capability, bounded results and cancellation; response only"
+NF-10,CT-06,Per-attempt sandbox,Host runtime + bounded file/stdio,Confidential,"No network, no credentials, no host mounts; no direct datastore"
+NF-11,Trusted monitoring,CT-02/03/06 private metrics,Private authenticated scrape (port TBD),Internal,Supervisor allowlisted telemetry only; sandbox has no route; if pull impossible worker exports bounded metrics
+NF-12,Authorized operator,Trusted hosts,Scoped management transport TBD,Restricted,Allowlisted management identity; no unrestricted public SSH
+NF-13,Backup process,Independent encrypted backup,Approved protected transfer TBD,Confidential,Separate identity/custody; ledger and digest verification
+NF-14,Any unlisted source,Any destination,Any,Any,DENY unless expressly allowed in NF-01–13 or NF-15; sandbox all egress denied including metadata and DNS.
+NF-15,CT-02,GitHub source API,HTTPS 443,Confidential,Approved read-only GitHub App metadata/grant/revision endpoints; recheck current scope; no writes/redirects. NF-14 denies all unlisted flows.

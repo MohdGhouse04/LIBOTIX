@@ -1,0 +1,70 @@
+{
+  "status": "proposed_not_qualified",
+  "currency": "INR",
+  "incremental_cash_cap": 0,
+  "free_only_account_verified": false,
+  "network_and_provider_terms_verified": false,
+  "days_in_month": 31,
+  "hosts": [
+    {
+      "role": "trusted_control_plane",
+      "ocpu": 1,
+      "ram_gb": 6,
+      "boot_gb": 50,
+      "additional_block_gb": 50
+    },
+    {
+      "role": "execution_supervisor",
+      "ocpu": 1,
+      "ram_gb": 6,
+      "boot_gb": 50,
+      "additional_block_gb": 0
+    }
+  ],
+  "limits": {
+    "ocpu_hours": 1500,
+    "ram_gb_hours": 9000,
+    "block_gb": 200,
+    "object_gb": 20,
+    "object_requests_month": 50000,
+    "model_tokens_day_planning": 160000
+  },
+  "reference": {
+    "interactive_users": 10,
+    "active_cases": 3,
+    "execution_jobs": 4,
+    "reference_timing_invocations": 16,
+    "historical_test_invocations_case": 60
+  },
+  "pilot_proposal": {
+    "interactive_users": 10,
+    "active_cases": 1,
+    "execution_jobs": 1,
+    "pending_cases": 10,
+    "max_active_case_seconds": 86400,
+    "max_queued_seconds": 86400,
+    "plan_based_invocation_limit": true,
+    "cash_cap_inr": 0
+  },
+  "assumptions": {
+    "retained_artifact_gb": 8,
+    "backup_object_gb": 4,
+    "other_object_gb": 2,
+    "object_requests_month": 20000,
+    "cases_per_day": 4,
+    "tokens_per_case": 34000
+  },
+  "mandatory_qualification": [
+    "provider_account_and_terms",
+    "all_network_and_storage_skus",
+    "actual_arm_runtime",
+    "independent_backup_device",
+    "security_tests",
+    "load_and_restore",
+    "free_dns_tls_endpoint"
+  ],
+  "planning_only": {
+    "illustrative_tokens_per_case": 40000,
+    "daily_headroom_fraction": 0.8
+  }
+}

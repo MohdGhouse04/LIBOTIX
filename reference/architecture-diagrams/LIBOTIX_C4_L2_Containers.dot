@@ -1,0 +1,38 @@
+digraph Containers {
+ graph [rankdir=TB, bgcolor="white", pad=0.28, nodesep=0.45, ranksep=0.9, fontname="Helvetica", labelloc=t, label="LIBOTIX | C4 Level 2 — Container Architecture\nv0.2 | Six runtime containers; internal ports not services", fontsize=22, splines=polyline, compound=true];
+ node [shape=box, style="rounded,filled", color="#32668B", fillcolor="#E5F0FA", fontname="Helvetica", fontsize=12, margin="0.18,0.14"];
+ edge [color="#526273", fontname="Helvetica", fontsize=10, arrowsize=0.7];
+ Person [label="Invited developers / reviewers / operators\n[People; scoped roles]", fillcolor="#F1F5F9", color="#64748B"];
+ GitHub [label="GitHub / Actions + identity\n[External]", fillcolor="#F1F5F9",color="#64748B"];
+ Model [label="Approved model provider\n[External; egress gated]", fillcolor="#F1F5F9",color="#64748B"];
+ Registry [label="Approved package registry\n[External]", fillcolor="#F1F5F9",color="#64748B"];
+ subgraph cluster_system {
+  label="LIBOTIX system boundary"; color="#7D9CB2"; style="rounded,dashed"; fontsize=14;
+  UI [label="CT-01 Browser Application\nReact / TypeScript\nCase dashboard, evidence and review"];
+  subgraph cluster_trusted {
+   label="Trusted control plane (no repository code execution)"; color="#9CB4C5"; style="rounded"; fontsize=12;
+   API [label="CT-02 Application API\nPython / FastAPI\nAccess, intake, case submission,\nprogress, review and export"];
+   Worker [label="CT-03 Investigation Worker\nPython / durable operations\nScoped evidence access port\nInvestigator / Challenger / Recovery\nDeterministic control + verifier\nAI Gateway module + reporting"];
+   DB [shape=cylinder,label="CT-04 Relational Store\nPostgreSQL\nRecords, durable work, budgets, audit", fillcolor="#DCEDE3",color="#4D8063"];
+   Blob [shape=cylinder,label="CT-05 Artifact Store\nPrivate object storage\nLogs, snapshots, patches, outputs",fillcolor="#DCEDE3",color="#4D8063"];
+   {rank=same; API;Worker;}
+   {rank=same; DB;Blob;}
+   API -> DB [label="Scoped SQL / transactions"];
+   Worker -> DB [label="Leases / observations / decisions"];
+   API -> Blob [label="Authorized artifact read", constraint=false];
+   Worker -> Blob [label="Digest-bound inputs / evidence"];
+   API -> Worker [label="Durable handoff through CT-04", style=dashed, constraint=false];
+  }
+  subgraph cluster_exec {
+   label="Separate execution host / trust boundary"; color="#C08539"; style="rounded,dashed"; fontsize=12;
+   Supervisor [label="CT-06 Execution Supervisor\nLinux / gVisor candidate\nFresh per-attempt sandbox, no egress\nHost capture + untrusted result bytes",fillcolor="#FFF1DB",color="#B4792A"];
+  }
+  UI -> API [label="HTTPS REST / SSE",dir=both];
+  Worker -> Supervisor [label="mTLS: immutable manifest / fenced receipt",dir=both, color="#B4792A"];
+ }
+ Person -> UI [label="Uses"];
+ GitHub -> API [label="Signed events / identity",dir=both];
+ Worker -> GitHub [label="Authorized pinned source / logs",constraint=false];
+ Worker -> Model [label="HTTPS / sanitized proposals",dir=both];
+ Worker -> Registry [label="Pinned public artifacts"];
+}
