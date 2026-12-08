@@ -88,7 +88,7 @@ These are historical reports from the owner-supplied Codex inventory, not checks
 |---|---|---|
 | `python reference/api/tests/validate_contracts.py` (`.venv` Python `3.12.4`) | PASS (2026-12-08, base `8e91af9`): 69 HTTP ops, 45 FR/AT, 9 events, 1,215 validations | Structural reference checks only |
 | `python -m pytest -q reference/api/tests/test_mock.py` (`.venv` Python `3.12.4`) | PASS (2026-12-08, base `8e91af9`): 6 passed in `0.42s` (Starlette/pytest-asyncio warnings) | Synthetic mock only |
-| `sh scripts/verify.sh` & `zsh scripts/verify.sh` (macOS `arm64`, `.venv` activated) | PASS (2026-12-08, base `8e91af9`); FAIL if `.venv` not active (Miniconda `3.13.12` lacks `pytest`) | Wrapper of above; not real qualification |
+| `sh scripts/verify.sh` / `bash` / `zsh` (macOS `arm64`, unactivated & `.venv` activated) | PASS (2026-12-08, `scripts/verify.sh` updated): auto-resolves `$VIRTUAL_ENV` / `.venv/bin/python` / `.venv/Scripts/python.exe` / `python` / `python3` | Wrapper of above; not real qualification |
 | `powershell -NoProfile -File scripts/verify.ps1` | Historical PASS (Windows); NOT_RUN on Mac (`pwsh` not installed) | Wrapper of above; Windows only |
 | `openapi-spec-validator` (`openapi.yaml`, `supervisor.openapi.yaml`) | PASS (2026-12-08): both specs `OK` | OpenAPI 3.1 schema/meta validation |
 | `npm run async:validate` & `npm run types` (`Node v22.23.5` `.local/node22`) | PASS (2026-12-08): AsyncAPI valid (`1` info), `openapi-typescript 7.13.0` OK (`84.1ms`, `EBADENGINE` warn from `@asyncapi/bundler`) | Reference contract tooling only |
@@ -124,6 +124,7 @@ Historical file: `../reference/api/validation.R1.txt` (reported present). Do not
 | B06 | OPEN | No actual app/test harness yet; evaluator separation to verify | S01–S03/T01 and later evidence; private materials outside solver context |
 
 Decision log: existing R1 decisions remain authoritative. No new architecture or technology approval recorded here. For new decisions record date, ID, proposed/approved/rejected status, owner, rationale, affected requirements/packages and source/ADR link. Do not rewrite R1 from this log.
+- `2026-12-08` / `DEC-Q04-01` (**APPROVED** by Developer B / user prompt): Keep Node `22.23.5` and `reference/api/package.json` unchanged on `chore/Q04-mac-toolchain-qualification`; defer `npm audit` (87 advisories), `@asyncapi/bundler` `node >= 24` warning, and `package-lock.json` disposition to a separate approved PR with Developer A.
 
 ## 7. Checkpoints and handover
 
@@ -161,6 +162,17 @@ Decision log: existing R1 decisions remain authoritative. No new architecture or
   - `api.github.com/repos/SSOHEB/LIBOTIX/{pulls,actions/workflows}` (`pulls`: `[]`, `workflows`: `total_count: 0`).
 - Open items & blockers: `B01`–`B03` (absent on `upstream/main` `8e91af9`), `B04` (formal Phase 0 closure pending), `B05` (`Q01`–`Q03`, pinned lockfiles with A, `npm` audit/Spectral disposition, owner CI `$0` settings confirmation), `B06`.
 - Next proposed task: Push branch to `origin` and open PR to `SSOHEB/LIBOTIX:main`; await owner/Developer A review and Phase 0 / `Q01`–`Q03` / Phase 2 direction.
+
+### CP-003 — Fix `scripts/verify.sh` Python lookup & record Node/npm deferral (2026-12-08T19:30+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q04` (cross-platform verification script compatibility; user approved keeping Node `22.23.5` and `reference/api/package.json` unchanged).
+- Event: task checkpoint (`Q04` remains `IN_PROGRESS` / **PARTIALLY QUALIFIED**).
+- Actual repo changes: `scripts/verify.sh`, `docs/Q04_MAC_TOOLCHAIN_QUALIFICATION.md`, `docs/PROGRESS.md` (contract `reference/api/contracts/openapi.yaml` and `reference/api/package.json` left unchanged per `AGENTS.md` / user decision).
+- Commands & outcomes:
+  - Failing probe before fix: `sh scripts/verify.sh` without `.venv` active → `FAIL` (`/opt/homebrew/Caskroom/miniconda/base/bin/python: No module named pytest`).
+  - Verification after fix: `sh scripts/verify.sh`, `bash scripts/verify.sh`, `zsh scripts/verify.sh`, `env -i PATH="/usr/bin:/bin" sh scripts/verify.sh`, and `source .venv/bin/activate && sh scripts/verify.sh` → all `PASS` (`1,215` validations + `6/6` synthetic mock tests).
+- Open items & blockers: `B01`–`B04`, `B05` (`Q01`–`Q03`, pinned lockfiles with A, deferred `reference/api` Spectral/`npm audit`/lockfile PR, owner CI `$0` check, Windows `verify.ps1` parity), `B06`; PR submission to `SSOHEB/LIBOTIX:main` blocked locally only by absent `gh` CLI and Chrome DevTools connection (`DevToolsActivePort` missing).
+- Next proposed task: Push commit #4 to `origin` and open PR to `SSOHEB/LIBOTIX:main` via GitHub web UI (or Chrome once remote debugging is enabled).
 
 ### Checkpoint template (append a new entry; do not overwrite history)
 

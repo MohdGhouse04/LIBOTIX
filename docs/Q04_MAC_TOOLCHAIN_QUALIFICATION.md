@@ -111,8 +111,7 @@ uvicorn==0.56.0
 | Structural contract validation | `.venv/bin/python reference/api/tests/validate_contracts.py` | `0` | **PASS**: 64 `openapi.yaml` + 5 `supervisor.openapi.yaml` ops (69 unique HTTP ops), 45 FR/AT mappings, auth matrix parity, 9 event schemas + AsyncAPI parity, `ai-gateway.json` (15 defs), `domain-contracts.json` (90 defs), negative checks, 1,215 example validations |
 | OpenAPI 3.1 spec validation | `.venv/bin/openapi-spec-validator reference/api/contracts/openapi.yaml` & `supervisor.openapi.yaml` | `0` | **PASS**: Both specs `OK` |
 | Synthetic mock tests | `.venv/bin/python -m pytest -q reference/api/tests/test_mock.py` | `0` | **PASS**: `6 passed` in `0.42s` (synthetic-only; `StarletteDeprecationWarning` on `httpx` and `pytest-asyncio` unset loop-scope warning) |
-| Shell wrapper (`.venv` active) | `source .venv/bin/activate && sh scripts/verify.sh && zsh scripts/verify.sh` | `0` | **PASS**: Both contract validation and 6 mock tests pass under POSIX `sh` and `zsh` (`bash` also passed in CP-001) when `.venv` is activated |
-| Shell wrapper (unactivated) | `bash scripts/verify.sh` (without `.venv`) | `1` | **FAIL** on Miniconda `base` (`3.13.12` lacks `pytest`); stock macOS without Miniconda lacks `python` symlink (`python3` only) |
+| Shell wrapper (`.venv` active or unactivated) | `sh scripts/verify.sh`, `bash scripts/verify.sh`, `zsh scripts/verify.sh`, `env -i PATH="/usr/bin:/bin" sh scripts/verify.sh`, and `source .venv/bin/activate && sh scripts/verify.sh` | `0` | **PASS**: Updated `scripts/verify.sh` resolves `$VIRTUAL_ENV`, `.venv/bin/python`, `.venv/Scripts/python.exe`, `python`, or `python3` cleanly without requiring manual activation |
 | Python dependency & CLI checks | `.venv/bin/pip check && .venv/bin/alembic --version` | `0` | **PASS**: `No broken requirements found`; `alembic 1.20.1` |
 | Python lint (`ruff`) | `.venv/bin/ruff check reference/api` | `1` | Tool works (`ruff 0.17.6`); flags 7 pre-existing style/lint issues (`I001`, `BLE001`, `FURB167`, `F401`) in existing `reference/api` scripts (not modified in Q04) |
 | Python format (`ruff`) | `.venv/bin/ruff format --check reference/api` | `1` | Tool works (`ruff 0.17.6`); flags 3 pre-existing unformatted files (`app.py`, `test_mock.py`, `validate_contracts.py`; 4 files already formatted) |
@@ -131,7 +130,7 @@ uvicorn==0.56.0
 ## 4. Cross-Platform Compatibility & CI Entitlement
 
 - **MacBook (`arm64`) vs Windows (`scripts/verify.sh` vs `scripts/verify.ps1`):**
-  - `scripts/verify.sh` (`ASCII text`, LF line endings, mode `0644` non-executable) works on macOS under POSIX `sh`, `bash`, and `zsh` **only when `.venv` is activated** (so `python` resolves to `.venv/bin/python`). Without `.venv` active, macOS either lacks `python` (`python3` only) or picks up a global Python lacking `pytest`.
+  - `scripts/verify.sh` (`ASCII text`, LF line endings, mode `0644`) now checks `$VIRTUAL_ENV`, `.venv/bin/python`, `.venv/Scripts/python.exe`, `python`, and `python3` in order, so it passes on macOS under POSIX `sh`, `bash`, and `zsh` both with and without `.venv` activated (as well as with a minimal `PATH=/usr/bin:/bin`).
   - `scripts/verify.ps1` (`ASCII text`, LF line endings) requires PowerShell (`pwsh` is not installed on B’s Mac).
   - Neither wrapper yet invokes `ruff`, `pyright`, `openapi-spec-validator`, or `reference/api` npm scripts.
 - **CI vs Local Version Alignment:**
@@ -164,5 +163,5 @@ PATH="$PWD/.local/node22/bin:$PATH" npm --prefix reference/api run types
 ## 6. Open Decisions Needed with Developer A & Owner to Close Q04
 
 1. Agree exact pinned Python lockfile (`requirements-dev.txt` / `pyproject.toml`) and CI/local Python `3.12` target (plus Phase 4 app/web package pins such as `langgraph`, `boto3`, `react`, `vite`, `eslint`, `prettier`, `playwright`).
-2. Decide disposition of `reference/api/package.json` tooling (`@asyncapi/bundler` `node >= 24` warning under Node `22`, `npm audit` 87 advisories, and `openapi.yaml:6185:35` Spectral `array-items` error) before committing `reference/api/package-lock.json`.
-3. Owner confirmation of GitHub Actions settings / `$0` spend cap on `SSOHEB/LIBOTIX` and formal Phase 0 closure (`B01`–`B04`), plus Windows `scripts/verify.ps1` / `scripts/verify.sh` parity check with Developer A.
+2. Per owner/Developer B decision (2026-12-08), keep Node `22.23.5` and `reference/api/package.json` unchanged on this branch; resolve `reference/api/package.json` (`@asyncapi/bundler` `node >= 24` warning under Node `22`, `npm audit` 87 advisories), `openapi.yaml:6185:35` Spectral `array-items` error, and `reference/api/package-lock.json` in a separate approved PR with Developer A.
+3. Owner confirmation of GitHub Actions settings / `$0` spend cap on `SSOHEB/LIBOTIX` and formal Phase 0 closure (`B01`–`B04`), plus Windows `scripts/verify.ps1` parity check with Developer A.
