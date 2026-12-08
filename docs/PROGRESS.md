@@ -1,13 +1,13 @@
 # LIBOTIX — Progress and engineering handover (R1)
 
-Last recorded baseline: 2026-12-07 (owner-supplied repository inventory and subsequent document preparation; not a fresh checkout or test run). This is a living execution record, not an authorization to implement. `IMPLEMENTATION_PLAN.md` defines work and dependencies; `IMPLEMENTATION_GATES.md` defines phase exit evidence; `RECONCILED_BASELINE_R1.md` governs acceptance. Root `AGENTS.md` governs permissions. This file owns actual status, evidence and handover only.
+Last recorded baseline: 2026-12-08 (Developer B Q04 MacBook ARM64 toolchain qualification check on branch `chore/Q04-mac-toolchain-qualification` from `upstream/main` `8e91af9`). This is a living execution record, not an authorization to implement. `IMPLEMENTATION_PLAN.md` defines work and dependencies; `IMPLEMENTATION_GATES.md` defines phase exit evidence; `RECONCILED_BASELINE_R1.md` governs acceptance. Root `AGENTS.md` governs permissions. This file owns actual status, evidence and handover only.
 
 ## 1. Current state
 
-- Current phase: **0 — Context preparation** (in progress; exit not approved).
-- Active package: P00. No application coding task authorized by this record.
-- Next proposed action: restore indexed AI prompts and infrastructure policies, confirm placement/approval of CONVENTIONS.md, SECURITY.md and IMPLEMENTATION_PLAN.md, reconcile the index, and obtain fresh authorized checks. Owner selects next task.
-- Last reported Git state: clean `main`, local HEAD `704a313`, two commits ahead of local `origin/main`; no fetch. This is historical, not a claim about current HEAD or remote. Recheck at session start.
+- Current phase: **0 — Context preparation** (formal owner closure still pending; independent `Q04` toolchain qualification explicitly authorized by owner).
+- Active package: `Q04` (Developer B Mac toolchain qualification — **PARTIALLY QUALIFIED**; no application coding task authorized).
+- Next proposed action: Developer A & owner agree pinned Python/Node/container lockfiles, resolve `reference/api` Spectral/`npm audit` findings, run live `CT-05` S3 container check, verify GitHub Actions `$0` settings, and close Phase 0 (`B01`–`B04`). Owner selects next task.
+- Last verified Git state: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git`; `upstream/main` at `8e91af9`; branch `chore/Q04-mac-toolchain-qualification` created from `8e91af9`. Recheck at session start.
 - Application baseline: four application directories, shared packages, infra, evals and system tests were placeholder-only. Reference API mock is synthetic, not product implementation.
 - Product delivery: 0 of 14 non-optional Phase 5 packages verified; optional I14 not selected. Overall: 0/30 packages verified DONE, one in progress; 0/9 phase exits and 0/7 release gates recorded as passed. Counts are unweighted package counts, not percentage of engineering effort or readiness.
 
@@ -33,8 +33,8 @@ For every owner-authorized execution task, including preparation and qualificati
 
 | Phase | State | Exit evidence / current note | Approval / checkpoint |
 |---|---|---|---|
-| 0 Context | IN_PROGRESS | Specs/index, instructions and Git reported present; missing supporting inputs and fresh verification/approval outstanding | Pending |
-| 1 Qualification | PENDING | Free provider/account, structured output, hosts, actual execution boundary and toolchain | — |
+| 0 Context | IN_PROGRESS | Specs/index, `CONVENTIONS.md`, `SECURITY.md` and `IMPLEMENTATION_PLAN.md` approved; formal Phase 0 closure and `B01`–`B03` outstanding | Formal closure pending |
+| 1 Qualification | IN_PROGRESS | Independent `Q04` authorized; Developer B Mac ARM64 toolchain partially qualified (`docs/Q04_MAC_TOOLCHAIN_QUALIFICATION.md`); `Q01`–`Q03` pending | `Q04` authorized; gate pending |
 | 2 Planning | PENDING | Approved requirement-linked backlog and review gates; plan prepared, not gate approval | — |
 | 3 Walking skeleton | PENDING | Runnable foundations and real minimal end-to-end path | — |
 | 4 Tests and evals | PENDING | Upcoming slice acceptance tests and independent fixture separation | — |
@@ -53,7 +53,7 @@ IDs and phases match `IMPLEMENTATION_PLAN.md`; consult that plan for full scope,
 | Q01 | 1 | TODO | — |
 | Q02 | 1 | TODO | — |
 | Q03 | 1 | TODO | — |
-| Q04 | 1 | TODO | — |
+| Q04 | 1 | IN_PROGRESS | **PARTIALLY QUALIFIED** on Developer B Mac `arm64` (2026-12-08, see `docs/Q04_MAC_TOOLCHAIN_QUALIFICATION.md`): Python `3.12.4` `.venv`, Node `22.23.5`, Postgres `16.16`, Docker ARM64, contracts & 6 mock tests PASS; pending A/owner lockfile pins, `npm` lint/audit disposition, live S3 container test, and owner CI billing check |
 | P02 | 2 | TODO | — |
 | S01 | 3 | TODO | — |
 | S02 | 3 | TODO | — |
@@ -86,12 +86,18 @@ These are historical reports from the owner-supplied Codex inventory, not checks
 
 | Check (repository root unless specified) | Last reported result | Evidence scope |
 |---|---|---|
-| `python reference/api/tests/validate_contracts.py` | Historical PASS: 69 operations, 1,215 example validations reported | Structural reference checks only |
-| `python -m pytest -q reference/api/tests/test_mock.py` | Historical PASS: 6 tests, Starlette/httpx deprecation warning reported | Synthetic mock only |
-| `powershell -NoProfile -File scripts/verify.ps1` | Historical PASS | Wrapper of above; not real qualification |
-| `bash scripts/verify.sh` | NOT_RUN successfully; earlier Windows Bash access denied | Requires qualified Bash |
-| Reference npm lint / async:validate / types / mock:prism (from `reference/api/`) | UNVERIFIED | See package.json; no success inferred |
-| Codex workspace/network and approval probes | Historical reported restricted operations and owner-approved escalation; effective project config attribution unverified | Coding-tool permissions only, not CT-06 qualification |
+| `python reference/api/tests/validate_contracts.py` (`.venv` Python `3.12.4`) | PASS (2026-12-08, base `8e91af9`): 69 HTTP ops, 45 FR/AT, 9 events, 1,215 validations | Structural reference checks only |
+| `python -m pytest -q reference/api/tests/test_mock.py` (`.venv` Python `3.12.4`) | PASS (2026-12-08, base `8e91af9`): 6 passed in `0.35s` (Starlette/pytest-asyncio warnings) | Synthetic mock only |
+| `sh scripts/verify.sh` (macOS `arm64`, `.venv` activated) | PASS (2026-12-08, base `8e91af9`); FAIL if `.venv` not active (Miniconda `3.13.12` lacks `pytest`) | Wrapper of above; not real qualification |
+| `powershell -NoProfile -File scripts/verify.ps1` | Historical PASS (Windows); NOT_RUN on Mac (`pwsh` not installed) | Wrapper of above; Windows only |
+| `openapi-spec-validator` (`openapi.yaml`, `supervisor.openapi.yaml`) | PASS (2026-12-08): both specs `OK` | OpenAPI 3.1 schema/meta validation |
+| `npm run async:validate` & `npm run types` (`Node v22.23.5` `.local/node22`) | PASS (2026-12-08): AsyncAPI valid (`1` info), `openapi-typescript 7.13.0` OK (`EBADENGINE` warn from `@asyncapi/bundler`) | Reference contract tooling only |
+| `npm run lint` (`spectral lint`, `Node v22.23.5`) | FAIL (2026-12-08, exit `1`): 1 error (`openapi.yaml:6185:35` `array-items`), 72 warnings | Existing reference contract lint |
+| `ruff check reference/api`, `pyright` on `reference/api` scripts, `pip-audit` (`.venv`) | `pip-audit`: PASS (`No known vulnerabilities found`); `ruff` (7) & `pyright` (2 in `mock/app.py`) report pre-existing findings | Tooling check on reference scripts |
+| `npm --prefix reference/api audit` | FAIL (`87 vulnerabilities`: 10 critical, 20 high, 53 moderate, 4 low in reference dev tools) | Lockfile withheld pending review |
+| PostgreSQL `16.16` (`127.0.0.1:5432/libotix_dev`, `SQLAlchemy 2.1.10` + `psycopg 3.3.9`) | PASS (2026-12-08): commit, rollback, and concurrent `FOR UPDATE SKIP LOCKED` verified | Local Mac dev DB only |
+| Docker Desktop `29.9.3` / Compose `v5.7.0` (`linux/arm64`) | PASS (2026-12-08): `alpine:3.21` (`aarch64 Linux`) & `postgres:16` (`16.16`) ran; `chrislusf/seaweedfs` `linux/arm64` manifest verified | Dev container compatibility only; **not** `CT-06` sandbox qualification |
+| GitHub repo visibility (`api.github.com/repos/{SSOHEB,MohdGhouse04}/LIBOTIX`) | Public (`visibility: public`, `private: False`); billing/`$0` cap/Actions settings unverified | Owner verification required |
 | Application, actual provider, sandbox, performance, security, recovery, deployment | NOT_RUN / no qualifying evidence recorded | All mandatory live gates pending |
 
 Historical file: `../reference/api/validation.R1.txt` (reported present). Do not fabricate missing reports. Add new runs below or reference them from checkpoints; retain prior results when superseded.
@@ -110,11 +116,11 @@ Historical file: `../reference/api/validation.R1.txt` (reported present). Do not
 
 | ID | State | Issue / affected scope | Resolution evidence needed |
 |---|---|---|---|
-| B01 | OPEN | `../reference/ai/prompts/` absent in last inventory; P00 and dependent AI work | Restore corrected R1 files, confirm index and hashes |
-| B02 | OPEN | `../reference/infrastructure/policy/` absent; P00 and dependent infrastructure/operations work | Restore corrected R1 files, confirm index and hashes |
-| B03 | OPEN | Missing `SOURCE_MANIFEST.json`, `IMPORT_VALIDATION.txt`, `VALIDATION_R1.txt` and three editable diagram-source folders in last inventory; stakeholder report unrecovered | Restore or owner-approved disposition; distinguish provenance from required design inputs |
-| B04 | OPEN | Current checkout and placement/approval of newly prepared conventions, security and plan not independently verified | Confirm files, authority links, fresh offline results and owner phase decision |
-| B05 | OPEN | Real free provider/host, execution isolation and toolchain not qualified | Q01–Q04 evidence; do not claim live acceptance |
+| B01 | OPEN | `../reference/ai/prompts/` still absent on `upstream/main` (`8e91af9`, rechecked 2026-12-08); P00 and dependent AI work | Restore corrected R1 files, confirm index and hashes |
+| B02 | OPEN | `../reference/infrastructure/policy/` still absent on `upstream/main` (`8e91af9`, rechecked 2026-12-08); P00 and dependent infrastructure/operations work | Restore corrected R1 files, confirm index and hashes |
+| B03 | OPEN | `SOURCE_MANIFEST.json`, `IMPORT_VALIDATION.txt`, `VALIDATION_R1.txt` and three editable diagram-source folders still absent on `upstream/main` (`8e91af9`, rechecked 2026-12-08); stakeholder report unrecovered | Restore or owner-approved disposition; distinguish provenance from required design inputs |
+| B04 | IN_PROGRESS | `CONVENTIONS.md`, `SECURITY.md` and `IMPLEMENTATION_PLAN.md` approved by owner (2026-12-08); formal Phase 0 closure still pending | Owner formal Phase 0 exit sign-off after `B01`–`B03` disposition |
+| B05 | OPEN | `Q04` partially qualified on Developer B Mac `arm64`; `Q01`–`Q03`, pinned lockfile agreement, `npm` audit/Spectral resolution, live S3 container smoke test, and owner CI billing check pending | Complete `Q01`–`Q04` evidence; do not claim live acceptance |
 | B06 | OPEN | No actual app/test harness yet; evaluator separation to verify | S01–S03/T01 and later evidence; private materials outside solver context |
 
 Decision log: existing R1 decisions remain authoritative. No new architecture or technology approval recorded here. For new decisions record date, ID, proposed/approved/rejected status, owner, rationale, affected requirements/packages and source/ADR link. Do not rewrite R1 from this log.
@@ -128,6 +134,16 @@ Decision log: existing R1 decisions remain authoritative. No new architecture or
 - Subsequent prepared artifacts: CONVENTIONS.md, SECURITY.md, IMPLEMENTATION_PLAN.md; current placement and approval need confirmation. No application code reported.
 - Verification: historical structural/mock results above; no fresh commands executed in creating this progress file.
 - Open items: B01–B06; next proposed action in §1. No authorization for product implementation.
+
+### CP-001 — Developer B MacBook ARM64 Q04 toolchain qualification (2026-12-08T13:05+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q04` (authorized independently while Phase 0 closure remains pending; `CONVENTIONS.md`, `SECURITY.md`, `IMPLEMENTATION_PLAN.md` approved 2026-12-08).
+- Event: task checkpoint (`Q04`: `TODO` -> `IN_PROGRESS` / **PARTIALLY QUALIFIED**).
+- Git state & branch: `upstream` (`SSOHEB/LIBOTIX.git`) configured; branch `chore/Q04-mac-toolchain-qualification` created from `upstream/main` (`8e91af9b4ca7d21386df639bfb838d6ca2829d0e`); `origin` = `MohdGhouse04/LIBOTIX.git`.
+- Actual repo changes: `docs/Q04_MAC_TOOLCHAIN_QUALIFICATION.md`, `docs/PROGRESS.md` (gitignored `.venv/` and `.local/node22/` kept local only; `reference/api/package-lock.json` not committed pending audit/version review).
+- Commands & outcomes: `.venv/bin/python reference/api/tests/validate_contracts.py` (PASS, 1,215 validations); `.venv/bin/python -m pytest -v reference/api/tests/test_mock.py` (PASS, 6/6); `source .venv/bin/activate && sh scripts/verify.sh` (PASS); `openapi-spec-validator` (PASS); `npm run async:validate` & `npm run types` under Node `22.23.5` (PASS); `npm run lint` (FAIL, `openapi.yaml:6185:35` `array-items`); `pip-audit` (PASS, 0 CVEs); `npm audit` (87 advisories); PostgreSQL `16.16` `libotix_dev` commit/rollback/`SKIP LOCKED` (PASS); Docker `linux/arm64` `alpine:3.21` & `postgres:16` (PASS); GitHub public repo visibility check (HTTP 200 `public`).
+- Open items & blockers: `B01`–`B03` confirmed still absent on `upstream/main` (`8e91af9`); `B04` formal Phase 0 closure pending; `B05` (`Q01`–`Q03`, pinned lockfile agreement with A, `npm` audit/Spectral disposition, live SeaweedFS S3 container check, owner CI `$0` settings confirmation); `B06`.
+- Next proposed task: Agree pinned lockfiles & `reference/api` lint/audit resolution with Developer A/owner, complete `Q04` remaining S3/CI checks or await owner Phase 0/Phase 1/Phase 2 progression decision.
 
 ### Checkpoint template (append a new entry; do not overwrite history)
 
