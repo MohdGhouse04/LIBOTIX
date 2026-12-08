@@ -1,0 +1,30 @@
+digraph Execution {
+ graph [rankdir=TB,bgcolor="white",pad=0.28,nodesep=0.38,ranksep=0.52,fontname="Helvetica",labelloc=t,label="LIBOTIX | Execution trust boundary\nv0.2 — runtime detail",fontsize=20,splines=polyline];
+ node [shape=box,style="rounded,filled",fontname="Helvetica",fontsize=12,margin="0.18,0.14",color="#32668B",fillcolor="#E5F0FA"];
+ edge [fontname="Helvetica",fontsize=10,color="#526273",arrowsize=0.7];
+ Worker [label="CT-03 Investigation Worker — admission\nRegister prediction, policy and manifest\nReserve budget; unique attempt identity"];
+ subgraph cluster_host {
+ label="CT-06 | Separate execution host\nNo datastore, GitHub or LLM credentials";color="#B4792A";style="rounded,dashed";fontsize=12;
+ Supervisor [label="Trusted Supervisor\nCheck manifest, attempt and lease\nEnforce limits, cancellation and cleanup",fillcolor="#FFF1DB",color="#B4792A"];
+ subgraph cluster_sandbox {
+ label="Fresh sandbox per attempt — untrusted code / no egress";color="#B94A48";style="rounded,dashed";fontsize=11;
+ Inputs [label="Pinned source / wheels / checks\nRead-only base",fillcolor="#FFF4E5",color="#B4792A"];
+ Run [label="Isolated setup and test process\nAttempt-specific writable scratch",fillcolor="#FDE8E7",color="#B94A48"];
+ {rank=same; Inputs;Run;}
+ Inputs -> Run [label="Exact inputs"];
+ }
+ Capture [label="Trusted capture\nHost status, time, context, output digests\nTest output itself is untrusted data",fillcolor="#FFF1DB",color="#B4792A"];
+ Supervisor -> Inputs [label="Stage / verify"];
+ Supervisor -> Run [label="Launch / kill"];
+ Run -> Capture [label="Bounded output"];
+ Supervisor -> Capture [label="Host facts",constraint=false];
+ }
+ Commit [label="CT-03 Investigation Worker — evidence admission\nMatch lease, identity, manifest and artifact integrity\nInvalid or stale receipt cannot support a finding"];
+ Verifier [label="CT-03 Rules verifier\nValidate required checks, controls and policy\nIssue scoped Finding / RecoveryVerification",fillcolor="#DCEDE3",color="#4D8063"];
+ Store [label="CT-04 / CT-05\nVersioned observations, artifacts and decisions",shape=cylinder,fillcolor="#DCEDE3",color="#4D8063"];
+ Worker -> Supervisor [label="Private mTLS: approved manifest + bytes"];
+ Capture -> Commit [label="Private mTLS: authenticated receipt / outputs",color="#B4792A"];
+ Commit -> Verifier [label="Committed observations"];
+ Commit -> Store [label="Persist exact bytes and scope"];
+ Verifier -> Store [label="Record result / rule ID"];
+ }

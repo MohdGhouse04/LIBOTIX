@@ -1,5 +1,7 @@
 # Q04 — MacBook ARM64 Toolchain Qualification Record (Developer B)
 
+> Historical record: this assessment describes revision `8e91af9` and the project state known then. Phase 0 was subsequently closed by the owner on `main`; current status is governed by `docs/PROGRESS.md`. Local results below are contributor-reported and do not establish a phase gate.
+
 - **Work package:** `Q04` (Phase 1 — Qualification, authorized independently while Phase 0 formal closure remains pending)
 - **Date:** 2026-12-08
 - **Base revision:** `upstream/main` (`8e91af9b4ca7d21386df639bfb838d6ca2829d0e`)

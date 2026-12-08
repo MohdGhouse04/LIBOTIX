@@ -1,0 +1,47 @@
+digraph Evidence {
+ graph [rankdir=TB,bgcolor="white",pad=0.28,nodesep=0.45,ranksep=0.52,fontname="Helvetica",labelloc=t,label="LIBOTIX | Cross-repository evidence and execution\nv0.2 — illustrative data flow, not observed results",fontsize=20,splines=polyline];
+ node [shape=box,style="rounded,filled",fontname="Helvetica",fontsize=12,margin="0.18,0.14",color="#32668B",fillcolor="#E5F0FA"];
+ edge [fontname="Helvetica",fontsize=10,color="#526273",arrowsize=0.7];
+ A [label="Repository A\nRevision a1",fillcolor="#F1F5F9",color="#64748B"];
+ B [label="Repository B\nRevision b1",fillcolor="#F1F5F9",color="#64748B"];
+ C [label="Repository C\nRevision c1",fillcolor="#F1F5F9",color="#64748B"];
+ {rank=same; A;B;C;}
+ A -> B -> C [style=invis,weight=30];
+ subgraph cluster_plan {
+ label="CT-03 Investigation Worker — context and planning";color="#7D9CB2";style="rounded";fontsize=12;
+ Access [label="Repository Evidence Access (M-03 port)\nAuthorize workspace / case / repo / revision\nBounded evidence selectors; no agent credentials"];
+ Context [label="Case evidence catalogue\nEvidence / Artifact / ChangeDelta / CaseFailure\nScoped references; no shared writable checkout",fillcolor="#DCEDE3",color="#4D8063"];
+ Reason [label="Investigator and Challenger\nAI Gateway • hypotheses and alternatives\nRecovery role only after supported evidence",fillcolor="#EEE8FA",color="#8065B2"];
+ Plan [label="Deterministic controller\nRegister predictions / checks / budget\nCreate per-target manifest and attempt ID"];
+ Access -> Context [label="Authorized evidence"];
+ Context -> Reason [label="Bounded sanitized context"];
+ Reason -> Plan [label="Untrusted proposals; validate"];
+ }
+ subgraph cluster_execution {
+ label="CT-06 isolated execution host — scheduled within capacity";style="rounded,dashed";color="#B4792A";fontsize=12;
+ EA [label="A / a1\nFresh attempt",fillcolor="#FFF1DB",color="#B4792A"];
+ EB [label="B / b1\nFresh attempt",fillcolor="#FFF1DB",color="#B4792A"];
+ EC [label="C / c1\nFresh attempt",fillcolor="#FFF1DB",color="#B4792A"];
+ {rank=same; EA;EB;EC;}
+ EA -> EB -> EC [style=invis,weight=30];
+ }
+ subgraph cluster_results {
+ label="CT-03 Investigation Worker — evidence admission and verification";color="#7D9CB2";style="rounded";fontsize=12;
+ Receipt [label="Observation admission\nValidate per-target receipts and context\nReject invalid, duplicate or stale results"];
+ Verifier [label="Deterministic verifier\nPer-symptom support and DecisionPolicy\nSharedFinding only for supported distinct repos",fillcolor="#DCEDE3",color="#4D8063"];
+ Receipt -> Verifier [label="Committed observations"];
+ }
+ A -> Access [label="Read-only"];
+ B -> Access [label="Read-only"];
+ C -> Access [label="Read-only"];
+ Plan -> EA [label="Manifest A"];
+ Plan -> EB [label="Manifest B"];
+ Plan -> EC [label="Manifest C"];
+ EA -> Receipt [label="Receipt A"];
+ EB -> Receipt [label="Receipt B"];
+ EC -> Receipt [label="Receipt C"];
+ Report [label="Case report and human review\nSupported / alternative / unresolved\nNo remote write",fillcolor="#E5F0FA"];
+ Verifier -> Report [label="Evidence-linked findings"];
+ Note [shape=note,label="Planning and verification are parts of the same worker.\nController may schedule bounded reassessment or recovery.\nRecovery checks use the same isolated execution boundary.",fillcolor="#F1F5F9",color="#64748B",fontsize=10];
+ Report -> Note [style=invis];
+}

@@ -2,7 +2,7 @@
 
 | Phase | Exit evidence | Status |
 |---|---|---|
-| 0 Context | Source integrity, authority index, AGENTS.md, private Git initialization by owner | Context prepared; owner initialization pending |
+| 0 Context | Source integrity, authority index, AGENTS.md, owner-approved Git repository initialization and visibility | Context prepared; exit requires evidence and owner approval |
 | 1 Qualification | Verified free-only provider/account, real structured output, host/architecture equivalence, separate execution boundary and sandbox checks; offline component compatibility | Pending |
 | 2 Planning | Requirement-linked dependency-ordered tasks with acceptance IDs and review gates | Pending |
 | 3 Walking skeleton | Repo scaffold, lint, test and CI setup, one real minimal end-to-end path | Pending |

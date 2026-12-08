@@ -1,0 +1,2 @@
+# Preserve the source-archive bytes used by the R1 integrity audit.
+/reference/infrastructure/policy/network-flows.csv -text

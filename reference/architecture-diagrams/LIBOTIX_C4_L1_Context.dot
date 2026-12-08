@@ -1,0 +1,28 @@
+digraph Context {
+ graph [rankdir=LR, bgcolor="white", pad=0.28, nodesep=0.38, ranksep=1.1, fontname="Helvetica", labelloc=t, label="LIBOTIX | C4 Level 1 — System Context\nResearch-informed v0.2 | Proposed prototype boundary", fontsize=22, splines=polyline];
+ node [shape=box, style="rounded,filled", fillcolor="#F1F5F9", color="#64748B", fontname="Helvetica", fontsize=12, margin="0.19,0.14"];
+ edge [color="#526273", fontname="Helvetica", fontsize=10, arrowsize=0.7];
+ Engineer [label="Software engineer\n[Person]\nSelects and investigates failures"];
+ Reviewer [label="Reviewer\n[Person]\nReviews tested recovery"];
+ Owner [label="Repository owner\n[Person]\nGrants/revokes access"];
+ Lead [label="Engineering lead\n[Person]\nReviews scoped usage"];
+ Ops [label="Operator\n[Person]\nMonitors and manages limits"];
+ Tester [label="Tester\n[Person]\nSupplies independent fixtures"];
+ Libotix [label="LIBOTIX\n[Software system]\nCross-repository investigation,\ncontrolled experiments,\nevidence and recovery review", fillcolor="#1B537B", fontcolor=white,color="#123D5D", fontsize=15, margin="0.28,0.24"];
+ GitHub [label="GitHub / Actions\n[External system]\nRepository and CI evidence"];
+ Identity [label="GitHub identity\n[External identity service]\nProposed OAuth login"];
+ Model [label="Approved model provider\n[External system]\nProvider / region / retention TBD"];
+ Registry [label="Approved package registry\n[External system]\nPinned public wheels"];
+ {rank=same; Engineer;Reviewer;Owner;Lead;Ops;Tester;}
+ {rank=same; GitHub;Identity;Model;Registry;}
+ Engineer -> Libotix [label="Connects / starts cases / inspects"];
+ Reviewer -> Libotix [label="Reviews / records decisions"];
+ Owner -> Libotix [label="Authorizes read-only scope"];
+ Lead -> Libotix [label="Inspects scoped metrics"];
+ Ops -> Libotix [label="Checks health / limits"];
+ Tester -> Libotix [label="Evaluates independent fixtures"];
+ Libotix -> GitHub [label="Read-only revisions / logs; signed intake", dir=both, headlabel="", taillabel=""];
+ Libotix -> Identity [label="Authenticates via HTTPS"];
+ Libotix -> Model [label="Authorized sanitized context only\n(no secrets; proposals only)"];
+ Libotix -> Registry [label="Fetches approved artifacts"];
+}

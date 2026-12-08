@@ -1,0 +1,30 @@
+Reconciliation structural validation (not deployed-system qualification)
+PASS last 1: all original filenames retained
+PASS last 2: all original filenames retained
+PASS last 3: all original filenames retained
+PASS last 4: all original filenames retained
+PASS last 5: all original filenames retained
+PASS last 6: all original filenames retained
+PASS last 7: all original filenames retained
+PASS last 8: all original filenames retained
+PASS last 9: all original filenames retained
+PASS last 1: original worksheets retained (9 → 9)
+PASS last 2: original worksheets retained (5 → 6)
+PASS last 3: original worksheets retained (3 → 4)
+PASS all 45 original FR IDs retained
+PASS all 45 original AT IDs retained
+PASS original last.zip unchanged
+PASS Phase 5/6 shared gateway and event schemas identical
+PASS openapi.yaml: 64 operations, refs, DTO/example checks
+PASS supervisor.openapi.yaml: 5 operations, refs, DTO/example checks
+PASS 45 FR/AT mappings; all HTTP operations mapped to auth matrix and source driver
+PASS 9 event schemas and AsyncAPI parity
+PASS ai-gateway.json: 15 schema definitions and local refs
+PASS domain-contracts.json: 90 schema definitions and local refs
+PASS negative schema examples: forged verdict and client-owned case status rejected
+PASS 1200 schema/example validation instances; 69 unique HTTP operations
+PASS 11 gateway schema examples; total example validations: 1215
+......                                                                   [100%]
+6 passed in 2.52s
+
+All five DOCX files rendered and page overview inspected. Workbooks read successfully. No real provider, model, isolation, deployment or performance tests executed.

@@ -90,8 +90,9 @@ The priority order above governs these files. R1 overrides conflicting legacy ru
 - [PROGRESS.md](PROGRESS.md): work-package status, verification evidence and handover.
 - [RECONCILED_BASELINE_R1.md](RECONCILED_BASELINE_R1.md): governing design decisions and qualification constraints.
 - [IMPLEMENTATION_GATES.md](IMPLEMENTATION_GATES.md): implementation sequence and required phase-exit evidence; not a substitute for requirements.
-- [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json): original import provenance and hashes. This index is subsequently expanded; the historical manifest is not regenerated.
-- [IMPORT_VALIDATION.txt](IMPORT_VALIDATION.txt): historical import checks.
+- `SOURCE_MANIFEST.json`: historical import provenance and hashes; not recovered from the available sources.
+- `IMPORT_VALIDATION.txt`: historical import checks; not recovered from the available sources.
+- [SOURCE_INTEGRITY_AUDIT_2026-12-08.md](SOURCE_INTEGRITY_AUDIT_2026-12-08.md): fresh, limited archive-to-workspace hash comparison; not a replacement historical record.
 - [VALIDATION_R1.txt](VALIDATION_R1.txt): historical structural and synthetic checks; no runtime qualification.
 
 ## Authoritative wire files and test entry points

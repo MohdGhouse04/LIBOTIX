@@ -1,0 +1,56 @@
+%% LIBOTIX_C4_L2_Containers — HLD v0.2; proposed; rendered SVG is authoritative layout.
+flowchart LR
+    people["Engineering users<br/>[Person group]<br/>Software engineer · investigates<br/>Reviewer · records decisions<br/>Repository owner · grants access<br/>Engineering lead · reviews usage"]
+    operator["Operator<br/>[Person]<br/>Monitors health, limits and<br/>approved deletion."]
+    tester["Tester<br/>[Person]<br/>Supplies labeled fixtures;<br/>evaluates outcomes."]
+    identity["GitHub identity<br/>[Software system (external)]<br/>Authenticates the user identity;<br/>does not grant repository access."]
+    github["GitHub / GitHub Actions<br/>[Software system (external)]<br/>Provides CI events, logs and<br/>read-only source revisions."]
+    model["Approved model provider<br/>[Software system (external)]<br/>Returns structured AI proposals<br/>and usage; provider TBD."]
+    registry["Approved package registry<br/>[Software system (external)]<br/>Supplies pinned public wheels;<br/>e.g., PyPI (not yet approved)."]
+    subgraph libotix_boundary["Libotix system boundary"]
+        CT_01["Browser Application<br/>[Container]<br/>React + TypeScript<br/>Connect, inspect, review<br/>and export cases."]
+        CT_02["Application API<br/>[Container]<br/>Python / FastAPI<br/>Auth, intake, case admission,<br/>review, progress and export."]
+        CT_04[("Relational Store<br/>[Data store]<br/>PostgreSQL<br/>Canonical records, durable queue,<br/>budgets, policies and events.")]
+        CT_05[("Artifact Store<br/>[Data store]<br/>S3-compatible object API<br/>Private logs, snapshots, wheels,<br/>test evidence and patches.")]
+        CT_03["Investigation Worker<br/>[Container]<br/>Python · separate process<br/>Evidence, AI Gateway, experiments,<br/>verification, recovery and reports."]
+        CT_06["Execution Supervisor<br/>[Execution container]<br/>Dedicated Linux / gVisor*<br/>Runs isolated tests; captures facts."]
+    end
+    people -->|"Uses web UI / HTTPS"| CT_01
+    CT_01 -->|"Submits / reads / HTTPS REST"| CT_02
+    CT_02 -.->|"Streams status / SSE / poll"| CT_01
+    operator -->|"Reads sanitized health; manages limits/deletion / HTTPS API [C]"| CT_02
+    tester -->|"Supplies fixtures / starts evaluations / Controlled tester tooling; interface TBD"| CT_03
+    CT_02 -->|"Writes / reads / SQL over TLS"| CT_04
+    CT_03 -.->|"Claims durable Operations; / commits findings and usage / PostgreSQL / TLS"| CT_04
+    CT_02 -->|"Reads / streams artifacts / HTTPS object API"| CT_05
+    CT_03 -->|"Stages / reads / HTTPS objects"| CT_05
+    CT_03 <-.->|"Dispatches manifest; gets receipt/status / Private mTLS HTTPS; cancel / result"| CT_06
+    CT_02 -->|"Authenticates via OAuth [C/R] · HTTPS"| identity
+    github -.->|"Delivers signed CI events [C] · HTTPS webhook"| CT_02
+    CT_02 -->|"Rechecks grants / freshness [C/R] / HTTPS; read-only"| github
+    CT_03 -->|"Reads logs / revisions / [C/R] HTTPS; read-only"| github
+    CT_03 -->|"Requests reasoning [C] / HTTPS; gated"| model
+    CT_03 -->|"Fetches pinned wheels / [P] HTTPS"| registry
+    classDef person fill:#E8F5F2,stroke:#367A71,color:#172B43
+    classDef external fill:#F1F3F6,stroke:#7A8999,color:#172B43
+    classDef system fill:#E8F1FD,stroke:#336DAA,color:#172B43
+    classDef data fill:#EEF1FC,stroke:#596DA7,color:#172B43
+    classDef execution fill:#FFF3DF,stroke:#AE7435,color:#172B43
+    class people person
+    class operator person
+    class tester person
+    class identity external
+    class github external
+    class model external
+    class registry external
+    class CT_01 system
+    class CT_02 system
+    class CT_04 data
+    class CT_05 data
+    class CT_03 system
+    class CT_06 execution
+    linkStyle 10 stroke:#A23D38,color:#A23D38
+    linkStyle 11 stroke:#A23D38,color:#A23D38
+    linkStyle 12 stroke:#A23D38,color:#A23D38
+    linkStyle 13 stroke:#A23D38,color:#A23D38
+    linkStyle 14 stroke:#A23D38,color:#A23D38
