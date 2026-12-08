@@ -191,6 +191,48 @@ Decision log: existing R1 decisions remain authoritative. No new architecture or
 - Verification: historical structural/mock results above; no fresh commands executed in creating this progress file.
 - Open items: B01–B06; next proposed action in §1. No authorization for product implementation.
 
+### Developer B Q04 historical checkpoints
+
+The following observations were recorded against revision 8e91af9 and describe the project state at that time. Current owner-approved Phase 0 closure and current work-package states above take precedence over historical open-item statements. The owner/Developer B decision to defer Node/npm audit and lockfile disposition is recorded in CP-B003 and the Mac qualification record.
+
+### CP-B001 — Developer B MacBook ARM64 Q04 toolchain qualification (2026-12-08T13:05+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q04` (authorized independently while Phase 0 closure remains pending; `CONVENTIONS.md`, `SECURITY.md`, `IMPLEMENTATION_PLAN.md` approved 2026-12-08).
+- Event: task checkpoint (`Q04`: `TODO` -> `IN_PROGRESS` / **PARTIALLY QUALIFIED**).
+- Git state & branch: `upstream` (`SSOHEB/LIBOTIX.git`) configured; branch `chore/Q04-mac-toolchain-qualification` created from `upstream/main` (`8e91af9b4ca7d21386df639bfb838d6ca2829d0e`); `origin` = `MohdGhouse04/LIBOTIX.git`.
+- Actual repo changes: `docs/Q04_MAC_TOOLCHAIN_QUALIFICATION.md`, `docs/PROGRESS.md` (gitignored `.venv/` and `.local/node22/` kept local only; `reference/api/package-lock.json` not committed pending audit/version review).
+- Commands & outcomes: `.venv/bin/python reference/api/tests/validate_contracts.py` (PASS, 1,215 validations); `.venv/bin/python -m pytest -v reference/api/tests/test_mock.py` (PASS, 6/6); `source .venv/bin/activate && sh scripts/verify.sh` (PASS); `openapi-spec-validator` (PASS); `npm run async:validate` & `npm run types` under Node `22.23.5` (PASS); `npm run lint` (FAIL, `openapi.yaml:6185:35` `array-items`); `pip-audit` (PASS, 0 CVEs); `npm audit` (87 advisories); PostgreSQL `16.16` `libotix_dev` commit/rollback/`SKIP LOCKED` (PASS); Docker `linux/arm64` `alpine:3.21` & `postgres:16` (PASS); GitHub public repo visibility check (HTTP 200 `public`).
+- Open items & blockers: `B01`–`B03` confirmed still absent on `upstream/main` (`8e91af9`); `B04` formal Phase 0 closure pending; `B05` (`Q01`–`Q03`, pinned lockfile agreement with A, `npm` audit/Spectral disposition, live SeaweedFS S3 container check, owner CI `$0` settings confirmation); `B06`.
+- Next proposed task: Agree pinned lockfiles & `reference/api` lint/audit resolution with Developer A/owner, complete `Q04` remaining S3/CI checks or await owner Phase 0/Phase 1/Phase 2 progression decision.
+
+### CP-B002 — Developer B Q04 continuation: SeaweedFS S3 smoke test, full tool checks & PR preparation (2026-12-08T16:15+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q04` (owner authorization to complete Q04 toolchain qualification while Phase 0 formal closure remains pending).
+- Event: task checkpoint (`Q04` remains `IN_PROGRESS` / **PARTIALLY QUALIFIED**; ready for owner/Developer A review PR).
+- Git state & branch: `git fetch upstream` confirmed `upstream/main` unchanged at `8e91af9b4ca7d21386df639bfb838d6ca2829d0e`; `B01`–`B03` paths still absent on `upstream/main`; branch `chore/Q04-mac-toolchain-qualification`.
+- Actual repo changes: `docs/Q04_MAC_TOOLCHAIN_QUALIFICATION.md`, `docs/PROGRESS.md` (no application code, contracts, or lockfiles modified).
+- Commands & outcomes:
+  - `.venv/bin/pip check` (PASS, no broken requirements) & `.venv/bin/alembic --version` (`alembic 1.20.1`).
+  - `.venv/bin/ruff format --check reference/api` (tool works; 3 pre-existing unformatted files), `.venv/bin/ruff check reference/api` (7 pre-existing findings), `.venv/bin/pyright` (2 pre-existing errors in `mock/app.py:77`), `.venv/bin/pip-audit` (PASS, 0 CVEs).
+  - `.venv/bin/python reference/api/tests/validate_contracts.py` (PASS, 1,215 validations), `.venv/bin/python -m pytest -q reference/api/tests/test_mock.py` (PASS, 6/6 in `0.42s`), `.venv/bin/openapi-spec-validator` (PASS), `source .venv/bin/activate && sh scripts/verify.sh && zsh scripts/verify.sh` (PASS).
+  - `npm run async:validate` (PASS), `npm run types` (PASS in `84.1ms`; generated output cleaned up), `npm run lint` (FAIL, `openapi.yaml:6185:35` `array-items`), scratch `npm audit` (`87 vulnerabilities`: 4 low, 54 moderate, 19 high, 10 critical across 1,652 packages).
+  - PostgreSQL `16.16` `libotix_dev` connectivity verified via `SQLAlchemy 2.1.10` + `psycopg 3.3.9`.
+  - Docker `chrislusf/seaweedfs@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f` (`30GB 4.57 linux arm64`) live S3 smoke test (PASS: bucket create, PUT, HEAD, GET + SHA-256 verify, DELETE, 404 verify; container cleaned up).
+  - `api.github.com/repos/SSOHEB/LIBOTIX/{pulls,actions/workflows}` (`pulls`: `[]`, `workflows`: `total_count: 0`).
+- Open items & blockers: `B01`–`B03` (absent on `upstream/main` `8e91af9`), `B04` (formal Phase 0 closure pending), `B05` (`Q01`–`Q03`, pinned lockfiles with A, `npm` audit/Spectral disposition, owner CI `$0` settings confirmation), `B06`.
+- Next proposed task: Push branch to `origin` and open PR to `SSOHEB/LIBOTIX:main`; await owner/Developer A review and Phase 0 / `Q01`–`Q03` / Phase 2 direction.
+
+### CP-B003 — Fix `scripts/verify.sh` Python lookup & record Node/npm deferral (2026-12-08T19:30+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q04` (cross-platform verification script compatibility; user approved keeping Node `22.23.5` and `reference/api/package.json` unchanged).
+- Event: task checkpoint (`Q04` remains `IN_PROGRESS` / **PARTIALLY QUALIFIED**).
+- Actual repo changes: `scripts/verify.sh`, `docs/Q04_MAC_TOOLCHAIN_QUALIFICATION.md`, `docs/PROGRESS.md` (contract `reference/api/contracts/openapi.yaml` and `reference/api/package.json` left unchanged per `AGENTS.md` / user decision).
+- Commands & outcomes:
+  - Failing probe before fix: `sh scripts/verify.sh` without `.venv` active → `FAIL` (`/opt/homebrew/Caskroom/miniconda/base/bin/python: No module named pytest`).
+  - Verification after fix: `sh scripts/verify.sh`, `bash scripts/verify.sh`, `zsh scripts/verify.sh`, `env -i PATH="/usr/bin:/bin" sh scripts/verify.sh`, and `source .venv/bin/activate && sh scripts/verify.sh` → all `PASS` (`1,215` validations + `6/6` synthetic mock tests).
+- Open items & blockers: `B01`–`B04`, `B05` (`Q01`–`Q03`, pinned lockfiles with A, deferred `reference/api` Spectral/`npm audit`/lockfile PR, owner CI `$0` check, Windows `verify.ps1` parity), `B06`; PR submission to `SSOHEB/LIBOTIX:main` blocked locally only by absent `gh` CLI and Chrome DevTools connection (`DevToolsActivePort` missing).
+- Next proposed task: Push commit #4 to `origin` and open PR to `SSOHEB/LIBOTIX:main` via GitHub web UI (or Chrome once remote debugging is enabled).
+
 ### Checkpoint template (append a new entry; do not overwrite history)
 
 ```text
