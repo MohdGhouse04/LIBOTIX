@@ -18,8 +18,10 @@ from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
-from sqlalchemy import create_engine, text
+from alembic.config import Config as AlembicConfig
+from sqlalchemy import Connection, create_engine, text
 from sqlalchemy.engine import URL, Engine, make_url
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -222,6 +224,27 @@ class DisposableDatabaseManager:
         self._owned[db_name] = handle
         return handle
 
+    def verify_connection_ownership(
+        self, conn: Connection, *, expected_handle: OwnedDisposableDatabase
+    ) -> None:
+        """Verify on an active DB connection that live DB name & ownership marker match."""
+        actual_db = conn.execute(text("SELECT current_database()")).scalar_one()
+        if actual_db != expected_handle.db_name:
+            raise UnsafeDatabaseError(
+                f"Actual live database {actual_db!r} != {expected_handle.db_name!r}."
+            )
+        row = conn.execute(
+            text("SELECT db_name, ownership_token, session_id FROM _libotix_disposable_db_owner")
+        ).fetchone()
+        if row is None:
+            raise UnsafeDatabaseError("Missing disposable database ownership record.")
+        if (
+            row[0] != expected_handle.db_name
+            or row[1] != expected_handle.ownership_token
+            or row[2] != _SESSION_ID
+        ):
+            raise UnsafeDatabaseError("Disposable database ownership marker mismatch.")
+
     def verify_owned_database(
         self, *, db_url: str, expected_handle: OwnedDisposableDatabase
     ) -> None:
@@ -248,25 +271,7 @@ class DisposableDatabaseManager:
         engine = self._engine_factory(db_url, pool_pre_ping=True, future=True)
         try:
             with engine.connect() as conn:
-                actual_db = conn.execute(text("SELECT current_database()")).scalar_one()
-                if actual_db != expected_handle.db_name:
-                    raise UnsafeDatabaseError(
-                        f"Actual live database {actual_db!r} != {expected_handle.db_name!r}."
-                    )
-                row = conn.execute(
-                    text(
-                        "SELECT db_name, ownership_token, session_id "
-                        "FROM _libotix_disposable_db_owner"
-                    )
-                ).fetchone()
-                if row is None:
-                    raise UnsafeDatabaseError("Missing disposable database ownership record.")
-                if (
-                    row[0] != expected_handle.db_name
-                    or row[1] != expected_handle.ownership_token
-                    or row[2] != _SESSION_ID
-                ):
-                    raise UnsafeDatabaseError("Disposable database ownership marker mismatch.")
+                self.verify_connection_ownership(conn, expected_handle=expected_handle)
         except UnsafeDatabaseError:
             raise
         except (SQLAlchemyError, OSError) as exc:
@@ -275,6 +280,23 @@ class DisposableDatabaseManager:
             ) from exc
         finally:
             engine.dispose()
+
+    def alembic_config(
+        self,
+        owned: OwnedDisposableDatabase,
+        *,
+        ini_path: Path,
+        script_location: Path,
+    ) -> AlembicConfig:
+        """Build an AlembicConfig tightly bound to a verified disposable DB handle."""
+        self.verify_owned_database(db_url=owned.db_url, expected_handle=owned)
+        cfg = AlembicConfig(str(ini_path))
+        cfg.set_main_option("script_location", str(script_location))
+        cfg.set_main_option("sqlalchemy.url", owned.db_url)
+        cfg.attributes["libotix_disposable_manager"] = self
+        cfg.attributes["libotix_disposable_handle"] = owned
+        cfg.attributes["libotix_disposable_url"] = owned.db_url
+        return cfg
 
     def drop_owned_database(self, handle: OwnedDisposableDatabase) -> None:
         """Verify ownership then drop ONLY the exact owned disposable database."""

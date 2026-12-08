@@ -15,8 +15,7 @@ import httpx
 import pytest
 import yaml
 from alembic import command
-from alembic.config import Config as AlembicConfig
-from disposable_db import DisposableDatabaseManager
+from disposable_db import DisposableDatabaseManager, OwnedDisposableDatabase
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -78,10 +77,12 @@ def _validate_contract(schema_name: str, payload: object) -> None:
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(payload)
 
 
-def _run_migrations(db_url: str) -> None:
-    cfg = AlembicConfig(str(ROOT / "apps" / "api" / "alembic.ini"))
-    cfg.set_main_option("script_location", str(ROOT / "apps" / "api" / "migrations"))
-    cfg.set_main_option("sqlalchemy.url", db_url)
+def _run_migrations(disp: DisposableDatabaseManager, owned: OwnedDisposableDatabase) -> None:
+    cfg = disp.alembic_config(
+        owned,
+        ini_path=ROOT / "apps" / "api" / "alembic.ini",
+        script_location=ROOT / "apps" / "api" / "migrations",
+    )
     command.upgrade(cfg, "head")
 
 
@@ -133,7 +134,7 @@ def test_control_plane_auth_csrf_rbac_webhooks_idempotency_etag_and_sse() -> Non
 
     with disp.disposable_database() as owned:
         disp.verify_owned_database(db_url=owned.db_url, expected_handle=owned)
-        _run_migrations(owned.db_url)
+        _run_migrations(disp, owned)
         _exercise_control_plane(owned.db_url)
 
 

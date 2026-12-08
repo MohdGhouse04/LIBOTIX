@@ -7,10 +7,14 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Self
+from unittest.mock import patch
 
 import pytest
-from sqlalchemy import text
+from alembic import command
+from alembic.config import Config as AlembicConfig
+from sqlalchemy import create_engine, inspect, text
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from disposable_db import (
@@ -244,3 +248,138 @@ def test_real_postgres_disposable_db_lifecycle_and_failure_cleanup() -> None:
         assert before_dbs.issubset(after_dbs)
     finally:
         maint.dispose()
+
+
+def test_alembic_disposable_upgrade_and_downgrade_ignore_env_db_overrides() -> None:
+    """Prove LIBOTIX_DATABASE_URL and LIBOTIX_TEST_DATABASE_URL cannot redirect disposable migrations."""
+    sentinel_dev_url = "postgresql+psycopg://127.0.0.1:5432/libotix_nonexistent_dev_sentinel"
+    env = {
+        **os.environ,
+        "LIBOTIX_DATABASE_URL": sentinel_dev_url,
+        "LIBOTIX_TEST_DATABASE_URL": sentinel_dev_url,
+    }
+    disp = DisposableDatabaseManager(environment=env)
+    if not disp.can_connect_maintenance():
+        pytest.skip("PostgreSQL 16 maintenance database unreachable")
+
+    api_dir = Path(__file__).resolve().parents[1]
+    with (
+        patch.dict(
+            os.environ,
+            {
+                "LIBOTIX_DATABASE_URL": sentinel_dev_url,
+                "LIBOTIX_TEST_DATABASE_URL": sentinel_dev_url,
+            },
+        ),
+        disp.disposable_database() as owned,
+    ):
+        cfg = disp.alembic_config(
+            owned,
+            ini_path=api_dir / "alembic.ini",
+            script_location=api_dir / "migrations",
+        )
+        command.upgrade(cfg, "head")
+        engine = create_engine(owned.db_url, pool_pre_ping=True, future=True)
+        try:
+            tables = set(inspect(engine).get_table_names())
+            assert {"workspaces", "cases", "operations", "alembic_version"}.issubset(tables)
+        finally:
+            engine.dispose()
+
+        command.downgrade(cfg, "base")
+        engine2 = create_engine(owned.db_url, pool_pre_ping=True, future=True)
+        try:
+            tables_after = set(inspect(engine2).get_table_names())
+            assert "cases" not in tables_after
+            assert "_libotix_disposable_db_owner" in tables_after
+        finally:
+            engine2.dispose()
+
+
+def test_alembic_fails_closed_on_mismatched_live_database_identity() -> None:
+    """Prove Alembic rejects migration before SQL execution if current_database() mismatches."""
+    api_dir = Path(__file__).resolve().parents[1]
+    valid_name = generate_disposable_db_name()
+    executed_sql: list[str] = []
+    mgr = DisposableDatabaseManager(
+        maintenance_url="postgresql+psycopg://127.0.0.1:5432/postgres",
+        environment={},
+        engine_factory=lambda url, **kw: _RecordingEngine(
+            actual_db="libotix_dev",
+            owner_row=(valid_name, "tok-" + "a" * 28, "s1"),
+            executed_sql=executed_sql,
+        ),
+    )
+    handle = _fake_handle(valid_name)
+    mgr._owned[valid_name] = handle
+
+    cfg = AlembicConfig(str(api_dir / "alembic.ini"))
+    cfg.set_main_option("script_location", str(api_dir / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", handle.db_url)
+    cfg.attributes["libotix_disposable_manager"] = mgr
+    cfg.attributes["libotix_disposable_handle"] = handle
+    cfg.attributes["libotix_disposable_url"] = handle.db_url
+
+    with pytest.raises(RuntimeError):
+        command.upgrade(cfg, "head")
+    assert not any("CREATE TABLE" in s.upper() or "DROP TABLE" in s.upper() for s in executed_sql)
+
+
+def test_alembic_fails_closed_on_missing_or_partial_disposable_ownership() -> None:
+    """Prove disposable-looking URLs or partial attributes without valid ownership fail closed."""
+    api_dir = Path(__file__).resolve().parents[1]
+    valid_name = generate_disposable_db_name()
+    disp_url = f"postgresql+psycopg://127.0.0.1:5432/{valid_name}"
+
+    # Case 1: disposable URL without manager/handle binding
+    cfg_no_attrs = AlembicConfig(str(api_dir / "alembic.ini"))
+    cfg_no_attrs.set_main_option("script_location", str(api_dir / "migrations"))
+    cfg_no_attrs.set_main_option("sqlalchemy.url", disp_url)
+    with pytest.raises(RuntimeError):
+        command.upgrade(cfg_no_attrs, "head")
+
+    # Case 2: partial binding (handle present, manager missing)
+    cfg_partial = AlembicConfig(str(api_dir / "alembic.ini"))
+    cfg_partial.set_main_option("script_location", str(api_dir / "migrations"))
+    cfg_partial.set_main_option("sqlalchemy.url", disp_url)
+    cfg_partial.attributes["libotix_disposable_handle"] = _fake_handle(valid_name)
+    with pytest.raises(RuntimeError):
+        command.downgrade(cfg_partial, "base")
+
+
+def test_alembic_normal_app_cli_config_preserves_env_url_and_blocks_disposable() -> None:
+    """Prove normal non-test CLI resolution uses LIBOTIX_DATABASE_URL without opening disposable paths."""
+    api_dir = Path(__file__).resolve().parents[1]
+    seen_urls: list[str] = []
+
+    def _fake_engine_from_config(section, **_kw):  # type: ignore[no-untyped-def]
+        seen_urls.append(str(section.get("sqlalchemy.url")))
+        raise _AbortConfigure("stop before live db connect")
+
+    class _AbortConfigure(RuntimeError):
+        pass
+
+    cfg = AlembicConfig(str(api_dir / "alembic.ini"))
+    cfg.set_main_option("script_location", str(api_dir / "migrations"))
+    with (
+        patch.dict(
+            os.environ, {"LIBOTIX_DATABASE_URL": "postgresql+psycopg://127.0.0.1:5432/libotix"}
+        ),
+        patch("sqlalchemy.engine_from_config", side_effect=_fake_engine_from_config),
+        pytest.raises(_AbortConfigure),
+    ):
+        command.upgrade(cfg, "head")
+    assert seen_urls == ["postgresql+psycopg://127.0.0.1:5432/libotix"]
+
+    # Normal CLI env var must still refuse unowned disposable database names
+    disp_name = generate_disposable_db_name()
+    cfg_disp_env = AlembicConfig(str(api_dir / "alembic.ini"))
+    cfg_disp_env.set_main_option("script_location", str(api_dir / "migrations"))
+    with (
+        patch.dict(
+            os.environ,
+            {"LIBOTIX_DATABASE_URL": f"postgresql+psycopg://127.0.0.1:5432/{disp_name}"},
+        ),
+        pytest.raises(RuntimeError),
+    ):
+        command.upgrade(cfg_disp_env, "head")

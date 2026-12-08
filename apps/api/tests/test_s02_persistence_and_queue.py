@@ -11,8 +11,7 @@ from pathlib import Path
 
 import pytest
 from alembic import command
-from alembic.config import Config as AlembicConfig
-from disposable_db import DisposableDatabaseManager
+from disposable_db import DisposableDatabaseManager, OwnedDisposableDatabase
 from sqlalchemy import select
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -45,12 +44,16 @@ from libotix_api.services.queue import (
 )
 
 
-def _alembic_config(db_url: str) -> AlembicConfig:
+def _run_s02_migrations(disp: DisposableDatabaseManager, owned: OwnedDisposableDatabase) -> None:
     api_dir = Path(__file__).resolve().parents[1]
-    cfg = AlembicConfig(str(api_dir / "alembic.ini"))
-    cfg.set_main_option("script_location", str(api_dir / "migrations"))
-    cfg.set_main_option("sqlalchemy.url", db_url)
-    return cfg
+    cfg = disp.alembic_config(
+        owned,
+        ini_path=api_dir / "alembic.ini",
+        script_location=api_dir / "migrations",
+    )
+    command.upgrade(cfg, "head")
+    command.downgrade(cfg, "base")
+    command.upgrade(cfg, "head")
 
 
 class _FakeBody:
@@ -139,16 +142,11 @@ def test_alembic_upgrade_downgrade_and_durable_queue_across_restart() -> None:
 
     with disp.disposable_database() as owned:
         disp.verify_owned_database(db_url=owned.db_url, expected_handle=owned)
+        _run_s02_migrations(disp, owned)
         _run_s02_durable_queue_and_migration_checks(owned.db_url)
 
 
 def _run_s02_durable_queue_and_migration_checks(db_url: str) -> None:
-    cfg = _alembic_config(db_url)
-
-    command.upgrade(cfg, "head")
-    command.downgrade(cfg, "base")
-    command.upgrade(cfg, "head")
-
     mgr1 = DatabaseManager(db_url)
     queue = OperationQueueService()
     fake_s3 = _FakeS3Client()

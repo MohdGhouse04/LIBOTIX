@@ -11,14 +11,13 @@ from pathlib import Path
 
 import pytest
 from alembic import command
-from alembic.config import Config as AlembicConfig
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 sys.path.insert(0, str(ROOT / "apps" / "api" / "tests"))
 
-from disposable_db import DisposableDatabaseManager
+from disposable_db import DisposableDatabaseManager, OwnedDisposableDatabase
 from libotix_api.app import create_app
 from libotix_api.config import APIConfig
 from libotix_api.db.models import (
@@ -70,16 +69,18 @@ def test_s03_end_to_end_local_control_plane_skeleton() -> None:
 
     with disp.disposable_database() as owned:
         disp.verify_owned_database(db_url=owned.db_url, expected_handle=owned)
-        _run_walking_skeleton(owned.db_url)
+        _run_walking_skeleton(disp, owned)
 
 
-def _run_walking_skeleton(db_url: str) -> None:
-    mgr = DatabaseManager(db_url)
-    alembic_cfg = AlembicConfig(str(ROOT / "apps" / "api" / "alembic.ini"))
-    alembic_cfg.set_main_option(
-        "script_location", str(ROOT / "apps" / "api" / "migrations")
+def _run_walking_skeleton(
+    disp: DisposableDatabaseManager, owned: OwnedDisposableDatabase
+) -> None:
+    mgr = DatabaseManager(owned.db_url)
+    alembic_cfg = disp.alembic_config(
+        owned,
+        ini_path=ROOT / "apps" / "api" / "alembic.ini",
+        script_location=ROOT / "apps" / "api" / "migrations",
     )
-    alembic_cfg.set_main_option("sqlalchemy.url", db_url)
     command.upgrade(alembic_cfg, "head")
 
     ws_id = uuid.uuid4()
@@ -126,7 +127,7 @@ def _run_walking_skeleton(db_url: str) -> None:
     config = APIConfig.from_environment(
         {
             "LIBOTIX_API_MODE": "local_control_plane",
-            "LIBOTIX_DATABASE_URL": db_url,
+            "LIBOTIX_DATABASE_URL": owned.db_url,
             "LIBOTIX_SESSION_SECRET": "x" * 40,
             "LIBOTIX_GITHUB_WEBHOOK_SECRET": "y" * 40,
             "LIBOTIX_COOKIE_SECURE": "false",
