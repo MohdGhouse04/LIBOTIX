@@ -5,9 +5,9 @@ Last recorded baseline: 2026-12-07 (owner-supplied repository inventory and subs
 ## 1. Current state
 
 - Current phase: **1 — Qualification** (Phase 0 exit PASS owner-approved on 2026-12-08; Phase 1 `Q02` explicitly authorized by owner).
-- Active package: `Q02` (Developer B hosting and platform feasibility — **BLOCKED** [`BLOCKED — DESIGNATED ACCOUNT ACCESS UNAVAILABLE`]; local/offline/bounded-network checks done, account-specific OCI checks blocked pending designated account access; no application coding task authorized).
-- Next proposed action: Owner reviews `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md` (open Draft PR on `SSOHEB/LIBOTIX:main`), provides authorized read-only access/session to designated OCI account (or designates separate Linux hardware) to unblock account-specific `Q02`, and coordinates `Q01`/`Q03` with Developer A.
-- Last checked Git state: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git` (default branch `main`); PR `#1` merged at `7c45e55`, PR `#2` merged at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8`; branch `chore/b-Q02-hosting-feasibility` fast-forwarded to `upstream/main` (`ff30a38`).
+- Active package: `Q02` (Developer B local infrastructure qualification — **PARTIALLY QUALIFIED / CLOUD DEFERRED** under consolidated P02 `D1`–`D8`: `PostgreSQL 16`, private `SeaweedFS` S3, and `boto3` approved for local delivery; OCI/cloud qualification **DEFERRED, NOT PASSED**; `Q03` Linux/`gVisor` remains mandatory under Developer A; no `S01` implementation started).
+- Next proposed action: Open Q02 review PR (`chore/b-q02-local-delivery` → `SSOHEB/LIBOTIX:main`), coordinate `PR #3` / Developer A's upcoming reviewable `S01` branch reconciliation, and obtain explicit `S01` authorization.
+- Last checked Git state: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git` (default branch `main`); `upstream/main` at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8` (PR `#1` & PR `#2` merged); PR `#3` (`SSOHEB:integration/q01-main`) open Draft (`0` comments); no Developer A `S01` branch published on `upstream`; historical `chore/b-Q02-hosting-feasibility` (`5988adf`) preserved untouched; fresh review branch `chore/b-q02-local-delivery` created from `upstream/main` (`ff30a38`).
 - Application baseline: four application directories, shared packages, infra, evals and system tests were placeholder-only. Reference API mock is synthetic, not product implementation.
 - Product delivery: 0 of 14 non-optional Phase 5 packages verified; optional I14 not selected. Overall: 1/30 packages DONE (P00); 1/9 phase exits and 0/7 release gates recorded as passed. Counts are unweighted package counts, not percentage of engineering effort or readiness.
 
@@ -34,7 +34,7 @@ For every owner-authorized execution task, including preparation and qualificati
 | Phase | State | Exit evidence / current note | Approval / checkpoint |
 |---|---|---|---|
 | 0 Context | PASS | Owner accepted R1 and documented source-integrity limits; authority index, AGENTS and public Git initialization verified | Owner closure decision, CP-005 |
-| 1 Qualification | IN_PROGRESS | `Q02` **BLOCKED** (`BLOCKED — DESIGNATED ACCOUNT ACCESS UNAVAILABLE` in `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`); `Q04` Mac toolchain record merged in PR `#1` (`7c45e55`); PR `#2` (`ff30a38`) added `q04-trusted-ci.yml`; PR `#3` (open Draft `Q01`); `Q03` pending | `Q02` authorized; gate pending |
+| 1 Qualification | IN_PROGRESS | `Q02` local infrastructure (`PostgreSQL 16`, `SeaweedFS` S3, `boto3` approved) **PARTIALLY QUALIFIED**; cloud OCI **DEFERRED (NOT PASSED)** in `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`; `Q04` Mac toolchain merged in PR `#1` (`7c45e55`); PR `#2` (`ff30a38`) added `q04-trusted-ci.yml`; PR `#3` (open Draft `Q01`); `Q03` pending Dev A | `Q02` local direction approved; gate pending |
 | 2 Planning | PENDING | Approved requirement-linked backlog and review gates; plan prepared, not gate approval | — |
 | 3 Walking skeleton | PENDING | Runnable foundations and real minimal end-to-end path | — |
 | 4 Tests and evals | PENDING | Upcoming slice acceptance tests and independent fixture separation | — |
@@ -51,7 +51,7 @@ IDs and phases match `IMPLEMENTATION_PLAN.md`; consult that plan for full scope,
 |---|---|---|---|
 | P00 | 0 | DONE | Owner-approved Phase 0 closure; evidence and accepted limits in CP-005 |
 | Q01 | 1 | TODO | — |
-| Q02 | 1 | BLOCKED | **`BLOCKED — DESIGNATED ACCOUNT ACCESS UNAVAILABLE`** (`docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`): local/offline/bounded-network & provider-doc checks done; actual OCI account (`~/.oci`/`oci` CLI/Chrome DevTools session all absent), billing safeguards, home-region A1 SKU capacity, live port 80/443 & real GitHub webhook delivery, and independent backup hardware unverified |
+| Q02 | 1 | IN_PROGRESS | **PARTIALLY QUALIFIED (LOCAL READY / CLOUD DEFERRED)** (`docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`): Compose `PostgreSQL 16.16` + private `SeaweedFS 4.57` S3 health/roundtrip, `pg_dump`/`pg_restore` + AES-256-CBC roundtrip PASS; `boto3` approved (`S01` install pending); restricted DB roles (`SEC-03`), private S3 custody (`SEC-09`) & `Q03` Linux/`gVisor` (`Dev A`) pending; OCI/cloud **DEFERRED (NOT PASSED)** |
 | Q03 | 1 | TODO | — |
 | Q04 | 1 | TODO | — |
 | P02 | 2 | TODO | — |
@@ -99,7 +99,8 @@ These are historical reports from the owner-supplied Codex inventory, not checks
 | Bounded live DNS + TLS 1.3 + ACME directory (`2026-12-08T15:36:19Z`) | PASS: `api.github.com` (`200`), `github.com` (`302`), `pypi.org` (`200`), `acme-v02.api.letsencrypt.org/directory` (`200`, `shortlived` profile active) | Read-only outbound reachability only |
 | GitHub Actions public repo API (`SSOHEB/LIBOTIX`) | Verified `2` active workflows (`q04-trusted-ci.yml`, `secret-indicators.yml`) & `3` `success` runs (`48092900119`, `48092845292`, `48090890146`) | Public runner execution observed; billing/`$0` cap owner-only |
 | Docker Desktop `29.9.3` (`Linux 7.0.14-linuxkit`, `CgroupVersion=2`, `runc`-only) | Multi-arch `linux/arm64` & `linux/amd64` `alpine:3.21` verified; `runsc` absent | Dev compatibility & `Q03` handoff only; **not** `CT-06` qualification |
-| OCI account check (`~/.oci`, `which oci`, `OCI_*` env, Chrome DevTools) | BLOCKED (`2026-12-08`): `OCI_CONFIG_DIR_ABSENT`, `OCI_CLI_ABSENT`, zero `OCI_*` env vars, `CHROME_UNAVAILABLE` (`DevToolsActivePort` `ENOENT`) | Account-specific access unavailable |
+| Docker Compose `v5.7.0` local stack (`postgres:16` + `chrislusf/seaweedfs:latest` `linux/arm64`) | PASS (2026-12-08): both containers `Healthy` (`2.2s`/`4.7s`), PG16 SQL & SeaweedFS S3 PUT/HEAD/GET+SHA-256/DELETE verified | Local Compose dev integration only (`boto3` install pending `S01`; **not** `CT-06`) |
+| OCI account check (`~/.oci`, `which oci`, `OCI_*` env, Chrome DevTools) | DEFERRED (2026-12-08): cloud provisioning deferred per consolidated P02 direction; historical check recorded `OCI_CONFIG_DIR_ABSENT` / `OCI_CLI_ABSENT` | Deferred, **NOT PASSED** |
 | OCI provider OS/kernel & billing docs (`docs.oracle.com`, `ubuntu.com`) | Desk-checked (`2026-12-08`): OL 8/9 UEK (`5.15`/`6.12`) & Ubuntu `linux-oracle` (`>= 5.15`), paravirtualized networking only; OCI Budgets = alerts only (not hard spending cap) | Public documentation only (not account evidence) |
 | Application, actual provider, sandbox, performance, security, recovery, deployment | NOT_RUN / no qualifying evidence recorded | All mandatory live gates pending |
 
@@ -123,10 +124,11 @@ Historical file: `../reference/api/validation.R1.txt` (reported present). Do not
 | B02 | REVIEW | `../reference/infrastructure/policy/` restored with source-entry hashes; policies are proposed and unqualified | Owner reviews provenance and suitability; actual infrastructure qualification remains Q01–Q04 |
 | B03 | RESOLVED | Owner accepted missing historical provenance records and stakeholder report as non-blocking; historical authenticity remains unverified | Preserve limitations in source-integrity audit; reopen if implementation-critical gaps emerge |
 | B04 | RESOLVED | Owner approved conventions, security, implementation plan and conditional Phase 0 closure; files and links exist | Phase 1 begins only with an owner-selected bounded qualification task |
-| B05 | OPEN | Real free provider/host (`Q02` OCI/hardware eligibility, region/A1 capacity, TLS/webhook/backup custody), `Q01` model provider, `Q03` execution isolation, and `Q04` open lockfile/npm/CI items not yet fully qualified | Complete `Q01`–`Q04` evidence; explicit owner approval needed for account access/probes |
+| B05 | OPEN | Local `Q02` `PostgreSQL 16` + `SeaweedFS` verified (`boto3` install pending `S01`); cloud OCI/ingress **DEFERRED (NOT PASSED)**; `Q01` (`PR #3` Draft), `Q03` separate Linux/`gVisor` sandbox (`Dev A`), and shared `Q04` dependency pins pending before full local integration | Close `Q04`/`P02` pins, implement `S01`–`S03`, qualify `Q03` & `Q01`; do not mark deferred cloud items passed |
 | B06 | OPEN | No actual app/test harness yet; evaluator separation to verify | S01–S03/T01 and later evidence; private materials outside solver context |
 
 Decision log: existing R1 decisions remain authoritative. No new architecture or technology approval recorded here. For new decisions record date, ID, proposed/approved/rejected status, owner, rationale, affected requirements/packages and source/ADR link. Do not rewrite R1 from this log.
+- `2026-12-08` / `DEC-P02-B01` (**APPROVED** per consolidated P02 `D1`–`D8` direction): Prioritize local LIBOTIX delivery; approve `PostgreSQL 16`, private `SeaweedFS` S3-compatible storage, and `boto3` under Developer B ownership (`CT-02`/`CT-04`/`CT-05`/local infra); defer OCI/cloud provisioning and production-scale qualification (**DEFERRED, NOT PASSED**); preserve all R1 requirements, `SEC-01`–`SEC-20`, and mandatory `Q03` Linux/`gVisor` isolation.
 
 ## 7. Checkpoints and handover
 
@@ -274,6 +276,19 @@ The following observations were recorded against revision 8e91af9 and describe t
   - Post-edit checks: `git diff --check`, secret/OCID grep, `sh scripts/verify.sh` (see commit #3).
 - Blockers & missing approvals: `B05` (`BLOCKED — DESIGNATED ACCOUNT ACCESS UNAVAILABLE`: missing authenticated `oci` CLI / OCI Console session, home-region A1 capacity, billing/quota/budget console confirmation, card-hold/existing-hardware decision, live port 80/443 & webhook delivery, independent backup hardware, owner CI `$0` cap).
 - Next proposed task: Commit (#3 of max 5), push `chore/b-Q02-hosting-feasibility` to `origin`, and open/update Draft PR against `SSOHEB/LIBOTIX:main`; await owner OCI account access / hardware decision.
+
+### CP-B006 — Developer B Q02 local-delivery documentation reconciliation (2026-12-08T22:45+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q02` & Phase 2 / `P02` (consolidated P02 `D1`–`D8` approval for local delivery: `PostgreSQL 16`, `SeaweedFS`, `boto3`, Dev B local infra ownership, cloud OCI deferred; no `S01` implementation started).
+- Event: task checkpoint (`Q02`: `BLOCKED` -> `IN_PROGRESS` / **PARTIALLY QUALIFIED (LOCAL READY / CLOUD DEFERRED)**).
+- Git state & branch: `upstream/main` verified at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8`; `PR #3` (`SSOHEB:integration/q01-main`, `705ce6f`, `30` files) remains open Draft (`0` reviews); no Developer A `S01` branch published on `upstream`; historical `chore/b-Q02-hosting-feasibility` (`5988adf`) preserved untouched; fresh review branch `chore/b-q02-local-delivery` created from `ff30a38` preserving `CP-B004` (`5717d13`) & `CP-B005` (`87dd058`).
+- Actual repo changes: `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`, `docs/PROGRESS.md` (preserving all historical OCI evidence and Developer A entries; `docs/P02_JOINT_REVIEW_D1_D8.md` remains untracked locally outside this Q02 PR).
+- Commands & outcomes:
+  - `git fetch upstream` & `git merge-base upstream/main chore/b-Q02-hosting-feasibility` → `ff30a3859c0053ee434353a7f0b6dd4092ae82b8` (zero conflicts).
+  - Prior Compose verification (`2026-12-08`, `Compose v5.7.0`, `postgres:16` + `chrislusf/seaweedfs 4.57` `linux/arm64`) → `Healthy` (`2.2s`/`4.7s`), SQL & S3 PUT/HEAD/GET+SHA-256/DELETE `PASS`; `boto3` approved (`S01` install pending).
+  - Post-edit checks: `git diff --check`, secret/OCID scan, `sh scripts/verify.sh`, `.venv/bin/python reference/infrastructure/policy/capacity.py` (see commit #4).
+- Blockers & remaining items: `B05` (`boto3` + multi-arch Compose digest pins in `S01`; restricted DB roles `SEC-03`, private S3 custody `SEC-09`, and deletion-ledger replay in `S02`/`I15`; `Q03` Linux/`gVisor` owned by Dev A; `Q01` `PR #3` blocked for live LLM; cloud/OCI requirements explicitly **DEFERRED, NOT PASSED**).
+- Next proposed task: Push `chore/b-q02-local-delivery` to `origin`, open Q02 review PR against `SSOHEB/LIBOTIX:main`, and await owner authorization to start `S01`.
 
 ### Checkpoint template (append a new entry; do not overwrite history)
 
