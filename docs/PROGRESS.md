@@ -4,10 +4,10 @@ Last recorded baseline: 2026-12-07 (owner-supplied repository inventory and subs
 
 ## 1. Current state
 
-- Current phase: **0 — Context preparation** (exit PASS, owner-approved on 2026-12-08); Phase 1 qualification is the next authorized stage and has not started.
-- Active package: none. P00 is DONE under the owner's Phase 0 closure decision; no application coding task is authorized by this record.
-- Next authorized stage: Phase 1 qualification. The owner selects the specific bounded qualification task before work begins.
-- Last checked Git state: `main` at `8e91af9`, with uncommitted preparation changes; GitHub reports `SSOHEB/LIBOTIX` PUBLIC. No fetch, commit or push was performed for this closure.
+- Current phase: **1 — Qualification** (Phase 0 exit PASS owner-approved on 2026-12-08; Phase 1 `Q02` explicitly authorized by owner).
+- Active package: `Q02` (Developer B hosting and platform feasibility — **PARTIALLY QUALIFIED / BLOCKED** on external OCI/cloud account eligibility, network probes, and independent backup hardware; no application coding task authorized).
+- Next proposed action: Owner reviews Q02 evidence in `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md` (draft PR on `SSOHEB/LIBOTIX:main`) and provides explicit OCI Free Tier account access/approval (or designates existing separate Linux hardware) to unblock live `Q02` checks alongside Developer A's `Q01`/`Q03`.
+- Last checked Git state: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git` (default branch `main`); PR `#1` merged at `7c45e55`, PR `#2` merged at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8`; branch `chore/b-Q02-hosting-feasibility` fast-forwarded to `upstream/main` (`ff30a38`).
 - Application baseline: four application directories, shared packages, infra, evals and system tests were placeholder-only. Reference API mock is synthetic, not product implementation.
 - Product delivery: 0 of 14 non-optional Phase 5 packages verified; optional I14 not selected. Overall: 1/30 packages DONE (P00); 1/9 phase exits and 0/7 release gates recorded as passed. Counts are unweighted package counts, not percentage of engineering effort or readiness.
 
@@ -34,7 +34,7 @@ For every owner-authorized execution task, including preparation and qualificati
 | Phase | State | Exit evidence / current note | Approval / checkpoint |
 |---|---|---|---|
 | 0 Context | PASS | Owner accepted R1 and documented source-integrity limits; authority index, AGENTS and public Git initialization verified | Owner closure decision, CP-005 |
-| 1 Qualification | PENDING | Next authorized stage; free provider/account, structured output, hosts, actual execution boundary and toolchain | No individual task started |
+| 1 Qualification | IN_PROGRESS | `Q02` authorized by owner (`docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md` **PARTIALLY QUALIFIED / BLOCKED** on OCI account access & live host/ingress probes); `Q04` Mac toolchain record merged in PR `#1` (`7c45e55`); PR `#2` (`ff30a38`) added `q04-trusted-ci.yml`; `Q01` and `Q03` pending | `Q02` authorized; gate pending |
 | 2 Planning | PENDING | Approved requirement-linked backlog and review gates; plan prepared, not gate approval | — |
 | 3 Walking skeleton | PENDING | Runnable foundations and real minimal end-to-end path | — |
 | 4 Tests and evals | PENDING | Upcoming slice acceptance tests and independent fixture separation | — |
@@ -51,7 +51,7 @@ IDs and phases match `IMPLEMENTATION_PLAN.md`; consult that plan for full scope,
 |---|---|---|---|
 | P00 | 0 | DONE | Owner-approved Phase 0 closure; evidence and accepted limits in CP-005 |
 | Q01 | 1 | TODO | — |
-| Q02 | 1 | TODO | — |
+| Q02 | 1 | IN_PROGRESS | **PARTIALLY QUALIFIED / BLOCKED** (2026-12-08, `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`): `capacity.py`, `PostgreSQL 16.16` `pg_dump`/`pg_restore` + AES-256-CBC roundtrip, TLS Nginx `arm64` SSE + mock webhook probes, bounded DNS/TLS 1.3/ACME `shortlived` checks, and Docker multi-arch (`arm64`/`amd64`) PASS; actual OCI account (`~/.oci`/`oci` absent), region/A1 SKU capacity, live port 80/443 & real GitHub webhook delivery, and independent backup hardware **BLOCKED / NOT VERIFIED** |
 | Q03 | 1 | TODO | — |
 | Q04 | 1 | TODO | — |
 | P02 | 2 | TODO | — |
@@ -92,6 +92,14 @@ These are historical reports from the owner-supplied Codex inventory, not checks
 | `bash scripts/verify.sh` | NOT_RUN successfully; earlier Windows Bash access denied | Requires qualified Bash |
 | Reference npm lint / async:validate / types / mock:prism (from `reference/api/`) | UNVERIFIED | See package.json; no success inferred |
 | Codex workspace/network and approval probes | Historical reported restricted operations and owner-approved escalation; effective project config attribution unverified | Coding-tool permissions only, not CT-06 qualification |
+| `sh scripts/verify.sh` (`chore/b-Q02-hosting-feasibility`, base `ff30a38`) | PASS (2026-12-08): 69 HTTP ops, 1,215 validations, 6/6 synthetic mock tests in `0.43s` | Structural & synthetic mock only |
+| `.venv/bin/python reference/infrastructure/policy/capacity.py` (base `ff30a38`) | PASS (2026-12-08): `base` within limits (`1,488 OCPU-h`, `8,928 GB-h`, `150 GB` block, `14 GB` obj); `high`/`spike` fail limits; `account_checks_recorded: false` | Offline design arithmetic only |
+| Local `PostgreSQL 16.16` `pg_dump -Fc` / `pg_restore` / `openssl enc -aes-256-cbc` / `SHOW ssl` (`127.0.0.1:5432/libotix_dev`) | PASS dump/restore (`0.981s`/`0.582s`) & AES-256-CBC roundtrip (`18.7 ms`, SHA-256 match); `ssl=off` locally (`NF-07` requires TLS in deployment) | Local Mac dev DB only |
+| Local TLS 1.3 Nginx `linux/arm64` reverse proxy → Uvicorn (`127.0.0.1:18446`) | PASS (2026-12-08): SSE `200` (`15.3 ms`, `Last-Event-ID: 2` → `id: 3, 4`); mock webhook `POST` `202` (`2.3 ms`, `< 10s`) | Local container proxy + synthetic mock only |
+| Bounded live DNS + TLS 1.3 + ACME directory (`2026-12-08T15:36:19Z`) | PASS: `api.github.com` (`200`), `github.com` (`302`), `pypi.org` (`200`), `acme-v02.api.letsencrypt.org/directory` (`200`, `shortlived` profile active) | Read-only outbound reachability only |
+| GitHub Actions public repo API (`SSOHEB/LIBOTIX`) | Verified `2` active workflows (`q04-trusted-ci.yml`, `secret-indicators.yml`) & `3` `success` runs (`48092900119`, `48092845292`, `48090890146`) | Public runner execution observed; billing/`$0` cap owner-only |
+| Docker Desktop `29.9.3` (`Linux 7.0.14-linuxkit`, `CgroupVersion=2`, `runc`-only) | Multi-arch `linux/arm64` & `linux/amd64` `alpine:3.21` verified; `runsc` absent | Dev compatibility & `Q03` handoff only; **not** `CT-06` qualification |
+| OCI account check (`~/.oci`, `which oci`, `OCI_*` env) | ABSENT / BLOCKED: no OCI config or CLI present on Developer B host | Requires owner-designated OCI credentials/access |
 | Application, actual provider, sandbox, performance, security, recovery, deployment | NOT_RUN / no qualifying evidence recorded | All mandatory live gates pending |
 
 Historical file: `../reference/api/validation.R1.txt` (reported present). Do not fabricate missing reports. Add new runs below or reference them from checkpoints; retain prior results when superseded.
@@ -114,7 +122,7 @@ Historical file: `../reference/api/validation.R1.txt` (reported present). Do not
 | B02 | REVIEW | `../reference/infrastructure/policy/` restored with source-entry hashes; policies are proposed and unqualified | Owner reviews provenance and suitability; actual infrastructure qualification remains Q01–Q04 |
 | B03 | RESOLVED | Owner accepted missing historical provenance records and stakeholder report as non-blocking; historical authenticity remains unverified | Preserve limitations in source-integrity audit; reopen if implementation-critical gaps emerge |
 | B04 | RESOLVED | Owner approved conventions, security, implementation plan and conditional Phase 0 closure; files and links exist | Phase 1 begins only with an owner-selected bounded qualification task |
-| B05 | OPEN | Real free provider/host, execution isolation and toolchain not qualified | Q01–Q04 evidence; do not claim live acceptance |
+| B05 | OPEN | Real free provider/host (`Q02` OCI/hardware eligibility, region/A1 capacity, TLS/webhook/backup custody), `Q01` model provider, `Q03` execution isolation, and `Q04` open lockfile/npm/CI items not yet fully qualified | Complete `Q01`–`Q04` evidence; explicit owner approval needed for account access/probes |
 | B06 | OPEN | No actual app/test harness yet; evaluator separation to verify | S01–S03/T01 and later evidence; private materials outside solver context |
 
 Decision log: existing R1 decisions remain authoritative. No new architecture or technology approval recorded here. For new decisions record date, ID, proposed/approved/rejected status, owner, rationale, affected requirements/packages and source/ADR link. Do not rewrite R1 from this log.
@@ -232,6 +240,25 @@ The following observations were recorded against revision 8e91af9 and describe t
   - Verification after fix: `sh scripts/verify.sh`, `bash scripts/verify.sh`, `zsh scripts/verify.sh`, `env -i PATH="/usr/bin:/bin" sh scripts/verify.sh`, and `source .venv/bin/activate && sh scripts/verify.sh` → all `PASS` (`1,215` validations + `6/6` synthetic mock tests).
 - Open items & blockers: `B01`–`B04`, `B05` (`Q01`–`Q03`, pinned lockfiles with A, deferred `reference/api` Spectral/`npm audit`/lockfile PR, owner CI `$0` check, Windows `verify.ps1` parity), `B06`; PR submission to `SSOHEB/LIBOTIX:main` blocked locally only by absent `gh` CLI and Chrome DevTools connection (`DevToolsActivePort` missing).
 - Next proposed task: Push commit #4 to `origin` and open PR to `SSOHEB/LIBOTIX:main` via GitHub web UI (or Chrome once remote debugging is enabled).
+
+### CP-B004 — Developer B Q02 hosting and platform feasibility (2026-12-08T21:15+05:30)
+
+- Phase/package/owner authorization: Phase 1 / `Q02` (owner closed Phase 0 and authorized Q02 external account verification, bounded zero-cost network probes, commit, push, and draft PR).
+- Event: task checkpoint (`Q02`: `TODO` -> `IN_PROGRESS` / **PARTIALLY QUALIFIED / BLOCKED**).
+- Git state & branch: `origin` = `MohdGhouse04/LIBOTIX.git`, `upstream` = `SSOHEB/LIBOTIX.git` (default `main`); PR `#1` (`Q04`) merged at `7c45e55`, PR `#2` (`q04-trusted-ci.yml`) merged at `ff30a3859c0053ee434353a7f0b6dd4092ae82b8`; branch `chore/b-Q02-hosting-feasibility` fast-forwarded to `upstream/main` (`ff30a38`).
+- Actual repo changes: `docs/Q02_HOSTING_PLATFORM_FEASIBILITY.md`, `docs/PROGRESS.md` (preserving all owner and Developer A entries).
+- Commands & outcomes:
+  - `git fetch upstream` & `git merge --ff-only upstream/main` → synchronized cleanly to `ff30a38`.
+  - `test -d ~/.oci` / `which oci tofu terraform` / `env | grep -i '^OCI_'` → absent locally (cannot access/verify OCI tenancy without owner-provided account access).
+  - `curl -sS https://api.github.com/repos/SSOHEB/LIBOTIX/{actions/workflows,actions/runs}` → `2` active workflows (`q04-trusted-ci.yml`, `secret-indicators.yml`), `3` `success` runs (`48092900119`, `48092845292`, `48090890146`).
+  - `.venv/bin/python reference/infrastructure/policy/capacity.py` → `PASS` (`base` fits, `high`/`spike` exceed; `account_checks_recorded: false`).
+  - `sh scripts/verify.sh` → `PASS` (`1,215` validations, `6/6` mock tests).
+  - Bounded DNS+TLS 1.3+HTTPS probes (`2026-12-08T15:36:19Z`) → `api.github.com` (`200`), `github.com` (`302`), `pypi.org` (`200`), `acme-v02.api.letsencrypt.org/directory` (`200`, `shortlived` profile advertised).
+  - TLS 1.3 Nginx `linux/arm64` reverse proxy (`nginx:alpine` on `127.0.0.1:18446`) → Uvicorn SSE (`200`, `15.3 ms`, `Last-Event-ID: 2` replay) & mock webhook (`202`, `2.3 ms`, `< 10s`); container & certs cleaned up.
+  - Local `PostgreSQL 16.16` `pg_dump -Fc` / `pg_restore` / `openssl enc -aes-256-cbc -pbkdf2` / `SHOW ssl` → `PASS` dump/restore (`0.981s`/`0.582s`) & encrypted roundtrip (`18.7 ms`, SHA-256 match); `ssl=off` locally.
+  - Docker Desktop `29.9.3` (`Linux 7.0.14-linuxkit`, `CgroupVersion=2`, `runc`-only) → multi-arch `linux/arm64` & `linux/amd64` verified (`runsc` absent; not `CT-06`).
+- Blockers & missing approvals: `B05` (no OCI account access/credentials on host, no home-region A1 availability evidence, no owner card-hold/existing-hardware decision, no live port 80/443 or real GitHub webhook delivery, no independent backup hardware, owner CI `$0` cap confirmation).
+- Next proposed task: Commit, push `chore/b-Q02-hosting-feasibility` to `origin`, open draft PR to `SSOHEB/LIBOTIX:main`, and await owner OCI account access / hardware decision and `Q01`/`Q03` coordination.
 
 ### Checkpoint template (append a new entry; do not overwrite history)
 
